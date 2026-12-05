@@ -92,18 +92,17 @@ the device talk out loud, the other switches on a camera in somebody's house.
 
 | | |
 |---|---|
-| AGP | 8.10.1 |
-| Gradle | 8.11.1 (wrapper) |
-| Kotlin | 2.2.21, kapt |
+| AGP | 9.4.1 |
+| Gradle | 9.8.1 (wrapper) |
+| Kotlin / KSP | 2.5.0 / 2.3.15 |
 | JDK | 17 (container), bytecode target 17 |
 | compileSdk / buildTools | 36 / 36.0.0 |
 | minSdk / targetSdk | 21 / 33 |
 | GeckoView | 144.0.20251027123126 (release channel) |
 
-The toolchain floor is set by GeckoView. 144 pulls in AndroidX Core 1.17 (compileSdk 36,
-AGP 8.9.1+) and the Kotlin 2.2 stdlib (a Kotlin 2.2 compiler, and Dagger 2.57+ so kapt can
-read its metadata). AGP is 8.10 rather than 8.9 because the D8 in 8.9 predates Kotlin 2.2
-metadata and warns on every stdlib class.
+These versions are pinned to the latest mutually supported toolchain: Kotlin Gradle Plugin
+2.5.0 supports Gradle through 9.8.1 and AGP through 9.4.1; KSP 2.3.15 requires Kotlin Gradle
+Plugin 2.2.10+ and Gradle 8.13+.
 
 Three flavors: `dev` (reads credentials from `local.testconfig.properties`), `qa`, `prod`
 (hard-coded defaults). Use **prod** for routine verification — it needs no local config.

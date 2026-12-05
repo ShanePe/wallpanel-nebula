@@ -26,7 +26,7 @@
 - Modern Fragment API implementation
 
 ### Build System
-- Gradle 8.5 with Java 17 support
+- Gradle 9.8.1, AGP 9.4.1, Kotlin 2.5.0, and KSP 2.3.15
 - Removed deprecated plugins and dependencies
 - Professional codebase cleanup
 
