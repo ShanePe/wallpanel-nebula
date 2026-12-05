@@ -414,7 +414,7 @@ for example:
   from a script:
 
   ```json
-  {"shell": "echo hello > /data/data/xyz.wallpanel.pro/files/test.txt"}
+  {"shell": "echo hello > /data/data/org.shanetwork.wallpanel_nebula/files/test.txt"}
   ```
 
 - Reading device or system properties:
@@ -536,7 +536,7 @@ write to shared storage, e.g. `/sdcard/...`.
 On Android 10 and above, this prompt never appears, and there is no way to grant it
 from within the app: Android's scoped-storage rules make that permission ineffective on
 these versions regardless of whether it's granted. On Android 10+, shell commands are
-confined to WallPanel's own private storage (`/data/data/xyz.wallpanel.pro/files/...`)
+confined to WallPanel's own private storage (`/data/data/org.shanetwork.wallpanel_nebula/files/...`)
 as shown above. This is a restriction Android itself places on non-rooted apps, not
 something WallPanel can change.
 

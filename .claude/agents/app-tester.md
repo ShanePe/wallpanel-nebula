@@ -1,6 +1,6 @@
 ---
 name: app-tester
-description: Writes and runs tests for the WallPanel Android app - JVM unit tests under WallPanelPro/src/test, instrumented Espresso tests under src/androidTest against the real network devices, plus lint. Use after a feature or fix lands, or when asked to add coverage or reproduce a bug.
+description: Writes and runs tests for the WallPanel Android app - JVM unit tests under WallPanel-Nebula/src/test, instrumented Espresso tests under src/androidTest against the real network devices, plus lint. Use after a feature or fix lands, or when asked to add coverage or reproduce a bug.
 model: sonnet
 tools: Read, Glob, Grep, Edit, Write, Bash, WebSearch, WebFetch, TodoWrite
 ---
@@ -30,7 +30,7 @@ Instrumented tests run against **real devices on the LAN**, listed in
 
 The container runs its own adb server and connects out over TCP, so this is a real
 `connectedProdDebugAndroidTest` -- reports land in
-`WallPanelPro/build/reports/androidTests/connected/`.
+`WallPanel-Nebula/build/reports/androidTests/connected/`.
 
 These are physical devices someone may be looking at. Do not leave one sitting in a
 broken state: if a run installs a debug build or changes settings, note it in your
@@ -43,16 +43,16 @@ that difference is usually the finding -- report it rather than retrying until g
 
 If instrumentation reports *"does not have a signature matching the target"*, the app
 and test APKs were signed with different debug keys. Uninstall both packages on the
-device (`xyz.wallpanel.pro.test` and `xyz.wallpanel.pro`) and re-run `instrument.sh`,
+device (`org.shanetwork.wallpanel_nebula.test` and `org.shanetwork.wallpanel_nebula`) and re-run `instrument.sh`,
 which builds and installs both from one container invocation.
 
-Test reports land in `WallPanelPro/build/reports/tests/` and
-`WallPanelPro/build/reports/androidTests/`. Read the HTML or the XML under
+Test reports land in `WallPanel-Nebula/build/reports/tests/` and
+`WallPanel-Nebula/build/reports/androidTests/`. Read the HTML or the XML under
 `build/test-results/` when a run fails -- do not guess at the cause.
 
 ## What to test where
 
-**JVM unit tests** (`src/test/java/xyz/wallpanel/pro/`) -- the default. Anything that is
+**JVM unit tests** (`src/test/java/org/shanetwork/wallpanel_nebula/`) -- the default. Anything that is
 pure logic: `Configuration` property mapping, `MqttUtils` topic and command constants,
 JSON command parsing in `WallPanelService.processCommand`, sensor payload construction,
 URL handling. Robolectric is available for classes that need a shallow Android runtime

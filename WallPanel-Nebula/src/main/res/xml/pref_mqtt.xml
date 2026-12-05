@@ -1,0 +1,167 @@
+<!--
+  ~ Copyright (c) 2022 WallPanel
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software distributed
+  ~ under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="@string/pref_mqtt_settings_title">
+
+        <SwitchPreference
+            android:defaultValue="@string/default_setting_mqtt_enabled"
+            android:key="@string/key_setting_mqtt_enabled"
+            android:title="@string/title_setting_mqtt_enabled" />
+
+        <EditTextPreference
+            android:defaultValue="@string/default_setting_mqtt_servername"
+            android:dependency="@string/key_setting_mqtt_enabled"
+            android:key="@string/key_setting_mqtt_servername"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:summary="192.168.1.1"
+            android:title="@string/title_setting_mqtt_servername" />
+
+        <EditTextPreference
+            android:paddingTop="0dp"
+            android:selectable="false"
+            android:summary="@string/preference_summary_broker"
+            android:textColor="@color/light_gray"
+            android:textSize="12sp"/>
+
+        <ListPreference
+            android:entries="@array/mqtt_version_title"
+            android:entryValues="@array/mqtt_version_values"
+            android:key="pref_mqtt_version"
+            android:summary="@string/pref_mqtt_version_summary"
+            android:title="@string/title_setting_mqtt_version" />
+        <SwitchPreference
+            android:key="pref_tls_connection"
+            android:summary="@string/preference_summary_tls_connection"
+            android:title="@string/preference_tls_connection" />
+
+        <org.shanetwork.wallpanel_nebula.ui.views.NumberEditTextPreference
+            android:defaultValue="@string/default_setting_mqtt_serverport"
+            android:dependency="@string/key_setting_mqtt_enabled"
+            android:key="@string/key_setting_mqtt_serverport"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:title="@string/title_setting_mqtt_serverport"
+            android:summary="@string/preference_summary_port"/>
+
+        <EditTextPreference
+            android:defaultValue="@string/default_setting_mqtt_basetopic"
+            android:dependency="@string/key_setting_mqtt_enabled"
+            android:key="@string/key_setting_mqtt_basetopic"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:title="@string/title_setting_mqtt_basetopic" />
+
+        <EditTextPreference
+            android:defaultValue="@string/default_setting_mqtt_username"
+            android:dependency="@string/key_setting_mqtt_enabled"
+            android:key="@string/key_setting_mqtt_username"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:summary="@string/preference_summary_username"
+            android:title="@string/title_setting_mqtt_username" />
+
+        <EditTextPreference
+            android:defaultValue="@string/default_setting_mqtt_password"
+            android:dependency="@string/key_setting_mqtt_enabled"
+            android:key="@string/key_setting_mqtt_password"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:summary="@string/preference_summary_password"
+            android:title="@string/title_setting_mqtt_password" />
+
+        <EditTextPreference
+            android:defaultValue="@string/default_setting_mqtt_clientid"
+            android:dependency="@string/key_setting_mqtt_enabled"
+            android:key="@string/key_setting_mqtt_clientid"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:summary="@string/preference_summary_client_id"
+            android:title="@string/title_setting_mqtt_clientid" />
+
+        <Preference
+            android:key="@string/key_setting_mqtt_test_connection"
+            android:title="@string/title_setting_mqtt_test_connection"
+            android:summary="@string/summary_setting_mqtt_test_connection"
+            android:dependency="@string/key_setting_mqtt_enabled" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_category_mqtt_discovery">
+
+        <SwitchPreference
+            android:defaultValue="@string/default_setting_mqtt_home_assistant_discovery"
+            android:key="@string/key_setting_mqtt_discovery"
+            android:title="@string/title_setting_mqtt_discovery" />
+
+        <EditTextPreference
+            android:defaultValue="@string/default_setting_mqtt_discovery_topic"
+            android:dependency="@string/key_setting_mqtt_discovery"
+            android:key="@string/key_setting_mqtt_discovery_topic"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:title="@string/title_setting_mqtt_home_assistant_topic" />
+
+        <EditTextPreference
+            android:defaultValue="@string/default_setting_mqtt_home_assistant_name"
+            android:dependency="@string/key_setting_mqtt_discovery"
+            android:key="@string/key_setting_mqtt_discovery_name"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:title="@string/title_setting_mqtt_home_assistant_name" />
+
+        <EditTextPreference
+            android:textColor="@color/light_gray"
+            android:textSize="12sp"
+            android:selectable="false"
+            android:paddingTop="0dp"
+            android:summary="@string/pref_description_mqtt_discovery"/>
+
+        <SwitchPreference
+            android:defaultValue="@string/default_setting_mqtt_discovery_controls"
+            android:dependency="@string/key_setting_mqtt_discovery"
+            android:key="@string/key_setting_mqtt_discovery_controls"
+            android:title="@string/title_setting_mqtt_discovery_controls"
+            android:summary="@string/summary_setting_mqtt_discovery_controls" />
+
+        <!-- The pickers hold no value of their own. What was unticked is written through
+             Configuration, so an entity added in a later version arrives switched on. -->
+        <MultiSelectListPreference
+            android:dependency="@string/key_setting_mqtt_discovery_controls"
+            android:key="@string/key_setting_mqtt_discovery_control_ids"
+            android:persistent="false"
+            android:title="@string/title_setting_mqtt_discovery_published_controls"
+            android:summary="@string/summary_setting_mqtt_discovery_published_controls" />
+
+        <MultiSelectListPreference
+            android:dependency="@string/key_setting_mqtt_discovery"
+            android:key="@string/key_setting_mqtt_discovery_sensor_ids"
+            android:persistent="false"
+            android:title="@string/title_setting_mqtt_discovery_published_sensors"
+            android:summary="@string/summary_setting_mqtt_discovery_published_sensors" />
+
+        <SwitchPreference
+            android:defaultValue="false"
+            android:dependency="@string/key_setting_mqtt_discovery"
+            android:key="@string/key_setting_mqtt_discovery_legacy_entities"
+            android:title="@string/title_setting_mqtt_discovery_legacy_entities"
+            android:summary="@string/summary_setting_mqtt_discovery_legacy_entities" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

@@ -32,7 +32,7 @@ A device owner is set once, over `adb`, on a tablet that has no accounts added
 any):
 
 ```bash
-adb shell dpm set-device-owner xyz.wallpanel.pro/.DeviceAdmin
+adb shell dpm set-device-owner org.shanetwork.wallpanel_nebula/.DeviceAdmin
 ```
 
 Android answers `Success: Device owner set to package ...`. If it refuses because accounts

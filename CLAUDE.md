@@ -1,7 +1,7 @@
 # WallPanel — agent notes
 
 Android kiosk browser for Home Assistant dashboards. Single Gradle module,
-`WallPanelPro`, package `xyz.wallpanel.pro`.
+`WallPanel-Nebula`, package `org.shanetwork.wallpanel_nebula`.
 
 ## Toolchain — read this first
 
@@ -49,7 +49,7 @@ comment syntax, which is also why each device carries a `notes` field.
 
 The container runs its own adb server and connects out to the devices over TCP, so
 `connectedAndroidTest` works natively and Gradle produces its usual reports in
-`WallPanelPro/build/reports/androidTests/connected/`. A device must have adb over TCP
+`WallPanel-Nebula/build/reports/androidTests/connected/`. A device must have adb over TCP
 listening (`adb tcpip 5555`, once, over USB) and must have authorised the container's
 adb key.
 
@@ -170,7 +170,7 @@ makes needs the API; the builds themselves do not care.
 
 ## Agents
 
-- `app-developer` (Opus) — features, fixes, refactors under `WallPanelPro/`
+- `app-developer` (Opus) — features, fixes, refactors under `WallPanel-Nebula/`
 - `app-tester` (Sonnet) — unit and instrumented tests, lint, device runs
 - `docs-writer` (Sonnet) — `website/docs/`, README, this file
 

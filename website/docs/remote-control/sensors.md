@@ -59,7 +59,7 @@ storageFree | unit, value, total, freeBytes, totalBytes | ```{"unit":"GB", "valu
 uptime | unit, value, days, hours, minutes, formatted | ```{"unit":"s", "value":307800, "days":3, "hours":13, "minutes":30, "formatted":"3d 13h 30m"}``` | Time since the device booted, not since the app started. `days`/`hours`/`minutes` are a breakdown, not three totals
 ipAddress | value | ```{"value":"192.168.1.42"}``` | The IPv4 address the local network can reach the device on. A private address on `wlan*`/`eth*` wins, so a VPN tunnel or a mobile interface doesn't take precedence over the LAN address you'd reach the built-in web server on. Wired devices report too
 wifiSignal | unit, value, percentage | ```{"unit":"dBm", "value":-58, "percentage":84}``` | Only published when the device is associated with a Wi-Fi network
-appVersion | value, id | ```{"value":"0.0.9", "id":"xyz.wallpanel.pro"}``` | Published once per broker connection, retained -- see above
+appVersion | value, id | ```{"value":"0.0.9", "id":"org.shanetwork.wallpanel_nebula"}``` | Published once per broker connection, retained -- see above
 androidVersion | value, sdk, manufacturer, model | ```{"value":"13", "sdk":33, "manufacturer":"samsung", "model":"SM-N9005"}``` | Published once per broker connection, retained -- see above
 
 :::note cpuUsage isn't on every device

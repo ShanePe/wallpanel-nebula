@@ -1,0 +1,678 @@
+<!--
+  ~ Copyright (c) 2022 WallPanel
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software distributed
+  ~ under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<!--suppress CheckTagEmptyBody, CheckTagEmptyBody -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <string-array name="browser_type_names">
+        <item>"Automatic Selection (Recommended)"</item>
+        <item>"Android WebView"</item>
+        <item>"Crosswalk Project"</item>
+    </string-array>
+
+    <string-array name="browser_type_values">
+        <item>"Auto"</item>
+        <item>"Native"</item>
+        <item>"Legacy"</item>
+    </string-array>
+
+    <string name="app_name">WallPanel Pro</string>
+    <string name="wallpanel_service_notification_title">WallPanel Pro</string>
+    <string name="wallpanel_service_notification_message">WallPanel Pro Running…</string>
+    <string name="title_settings">Settings</string>
+    <string name="title_camera_settings">Camera Settings</string>
+    <string name="title_mqtt_settings">MQTT Settings</string>
+    <string name="title_http_settings">HTTP Settings</string>
+    <string name="title_motion_settings">Motion Detection Settings</string>
+    <string name="title_facedetection_settings">Face Detection Settings</string>
+    <string name="title_qrcode_settings">QR Code Settings</string>
+    <string name="title_activity_browser">Browser</string>
+    <string name="title_setting_app_deviceid">Device ID</string>
+    <string name="title_setting_app_preventsleep">Prevent Screen Sleep</string>
+    <string name="title_setting_app_launchurl">Dashboard URL</string>
+    <string name="title_setting_app_showactivity">Show Browser Activity</string>
+    <string name="title_setting_camera_enabled">Camera Enabled</string>
+    <string name="title_setting_camera_cameraid">Selected Camera</string>
+    <string name="title_setting_camera_motionenabled">Motion Detection Enabled</string>
+    <string name="preference_title_disable_notifications">Disable Notifications</string>
+    <string name="preference_summary_disable_notifications">Prevents WallPanel from showing any system notifications.</string>
+    <string name="title_setting_camera_processinginterval">Image Processing Interval (ms)</string>
+    <string name="title_setting_camera_motionleniency">Maximum Leniency</string>
+    <string name="title_setting_camera_motionminluma">Minimum Luma</string>
+    <string name="title_setting_camera_motionwake">Wakes Screen</string>
+    <string name="title_setting_camera_motionbright">Screen Brightness</string>
+    <string name="title_setting_camera_motionontime">Screen Dim Delay (Seconds)</string>
+    <string name="title_setting_camera_faceenabled">Face Detection Enabled</string>
+    <string name="title_setting_camera_facewake">Wakes Screen</string>
+    <string name="title_setting_camera_qrcodeenabled">QR Code Reader Enabled</string>
+    <string name="title_setting_camera_streaming">Camera streaming</string>
+    <string name="title_setting_http_restenabled">REST API</string>
+    <string name="title_setting_http_port">HTTP Listening Port</string>
+    <string name="title_setting_http_mjpegenabled">MJPEG Camera Streaming</string>
+    <string name="title_setting_http_mjpegmaxstreams">MJPEG Camera Max Streams</string>
+    <string name="title_setting_http_mjpegfps">MJPEG Stream FPS</string>
+    <string name="pref_mjpeg_fps_description">The most frames per second the stream sends, 1 to 30. It never sends more than the camera FPS, and each frame costs CPU to encode, so raise it only as far as the device keeps up.</string>
+    <string name="title_setting_mqtt_enabled">Enabled MQTT Client</string>
+    <string name="title_setting_mqtt_servername">MQTT Broker Address</string>
+    <string name="title_setting_mqtt_serverport">Broker Port Number</string>
+    <string name="title_setting_mqtt_version">MQTT Version</string>
+    <string name="title_setting_mqtt_basetopic">Base Topic</string>
+    <string name="title_setting_mqtt_clientid">Client ID</string>
+    <string name="title_setting_mqtt_username">Username (Optional)</string>
+    <string name="title_setting_mqtt_password">Password (Optional)</string>
+    <string name="title_setting_mqtt_sensorfrequency">Publish Frequency (in seconds)</string>
+    <string name="title_setting_mqtt_discovery">Enable MQTT Discovery</string>
+    <string name="title_setting_mqtt_home_assistant_topic">Discovery Base Topic</string>
+    <string name="title_setting_mqtt_home_assistant_name">Device Display Name</string>
+    <string name="title_setting_mqtt_discovery_published_controls">Controls to publish</string>
+    <string name="summary_setting_mqtt_discovery_published_controls">Choose which buttons, switches, sliders and text boxes appear in Home Assistant</string>
+    <string name="title_setting_mqtt_discovery_published_sensors">Sensors to publish</string>
+    <string name="summary_setting_mqtt_discovery_published_sensors">Choose which sensors are read and published to Home Assistant. A sensor left out is not read at all. A sensor still needs hardware that reports it</string>
+    <string name="summary_setting_mqtt_discovery_all_controls">Publishing every control WallPanel offers</string>
+    <string name="summary_setting_mqtt_discovery_all_sensors">Publishing every sensor WallPanel offers, where the device reports it</string>
+    <!-- The total is the length of the list on this screen, not a count of what the device can report. -->
+    <string name="summary_setting_mqtt_discovery_selected" tools:ignore="PluralsCandidate">%1$d of the %2$d listed are published</string>
+    <string name="title_setting_mqtt_discovery_controls">Publish Controls</string>
+    <string name="summary_setting_mqtt_discovery_controls">Also publish buttons, switches, sliders and text boxes so the dashboard can be controlled from Home Assistant, not just monitored</string>
+    <string name="title_setting_mqtt_discovery_legacy_entities">Use old entities naming</string>
+    <string name="summary_setting_mqtt_discovery_legacy_entities">Use old naming scheme for Home Assistant before 2023.08</string>
+    <string name="default_setting_mqtt_home_assistant_name">My Wall Panel</string>
+    <string name="title_setting_mqtt_test_connection">Test Connection</string>
+    <string name="summary_setting_mqtt_test_connection">Test connection to MQTT broker</string>
+    <string name="message_mqtt_test_testing">Testing MQTT connection...</string>
+    <string name="message_mqtt_test_success">Successfully connected to MQTT broker!</string>
+    <string name="message_mqtt_test_failed">Failed to connect to MQTT broker</string>
+    <string name="title_setting_android_startonboot">Open On Device Boot</string>
+    <string name="title_setting_android_browsertype">Specify Browser Engine</string>
+    <string name="default_setting_android_browsertype">Auto</string>
+    <string name="title_setting_test_zoomlevel">Browser Zoom Level</string>
+    <string name="summary_setting_sensors_default">Not available</string>
+    <string name="title_setting_sensors_temperature">Temperature</string>
+    <string name="title_setting_sensors_light">Light</string>
+    <string name="title_setting_sensors_magneticField">Magnetic Field</string>
+    <string name="title_setting_sensors_pressure">Pressure</string>
+    <string name="title_setting_sensors_humidity">Humidity</string>
+    <string name="title_setting_ignore_ssl_errors">Ignore SSL Errors</string>
+
+    <string name="text_seconds">%1$s seconds</string>
+    <string name="title_camera_test">Camera Test</string>
+    <string name="title_welcome_to_wallpanel">Welcome to WallPanel Pro!</string>
+    <string name="text_wallpanel_description">Configure the application to have a different \'Dashboard URL\' in the settings.\n\nThe dashboard can be any web page or home automation website. \n\nAfter you launch the dashboard, you may return to the settings by using the device back button.</string>
+    <string name="button_launch_settings">Launch Settings</string>
+    <string name="toast_camera_permission_granted">Camera permission granted.</string>
+    <string name="toast_camera_permission_denied">Camera permission not granted.</string>
+    <string name="toast_shell_permission_granted">Storage permission granted.</string>
+    <string name="toast_shell_permission_denied">Storage permission not granted. Shell commands remain enabled, but commands that read or write shared storage may not work.</string>
+    <string name="toast_notification_permission_denied">Notification permission not granted. The application may stay closed after it restarts itself.</string>
+    <string name="dialog_write_permissions_title">Permissions Required</string>
+    <string name="dialog_write_permissions_description">Do you want to grant permission to modify the system settings for screen brightness?</string>
+    <string name="pref_title_screen_brightness">Screen Brightness</string>
+    <string name="pref_description_screen_brightness">Give permission to the application to control the device\'s screen brightness. Update the device brightness, then click the button to save or update the value.</string>
+
+    <string name="toast_write_permissions_denied">Write settings permission denied…</string>
+    <string name="toast_write_permissions_granted">Write settings permission granted…</string>
+    <string name="pref_http_settings_title">HTTP Settings</string>
+    <string name="pref_motion_detection_title">Motion Detection</string>
+    <string name="pref_motion_adjustments_title">Motion Adjustments</string>
+    <string name="title_sensor_settings">Sensor Settings</string>
+    <string name="title_enable_sensor_data">Enable Sensor Publishing</string>
+    <string name="summary_enable_sensor_data">Reads the device sensors, for MQTT and the REST API</string>
+    <string name="menu_title_help">Help</string>
+    <string name="menu_title_privacy_policy">Privacy Policy</string>
+    <string name="menu_title_dashboard">Dashboard</string>
+
+    <string name="title_hardware_acceleration">Hardware Acceleration</string>
+    <string name="summary_hardware_acceleration">Works on some devices to speed webpage and camera rendering.</string>
+
+    <string name="mail_to_subject_text">WallPanel Pro Feedback</string>
+    <string name="mail_subject_text">Send Feedback:</string>
+
+    <string name="an_open_source_project_text">An Open Source Project maintained by wonderful people</string>
+    <string name="designer_developer_text">Design and development</string>
+    <string name="text_feedback">Feedback</string>
+    <string name="text_rate_application">Rate application</string>
+    <string name="text_reddit">Reddit group</string>
+    <string name="text_license_information">License information</string>
+    <string name="text_github_code">GitHub code</string>
+    <string name="pref_about_title">About</string>
+    <string name="pref_brightness_button">Capture Current Brightness Value</string>
+    <string name="pref_sensor_list_summary">Below is a list of sensor data available on this device, published over MQTT and served at /api/sensors.</string>
+    <string name="pref_qr_code_summary">When active, will scan QR codes and publish the scanned code over MQTT.</string>
+    <string name="pref_mqtt_settings_title">MQTT Settings</string>
+    <string name="pref_mqtt_version_summary" formatted="false">Use MQTT %1$s to connect to broker.</string>
+    <string name="pref_motion_detection_summary">Detects motion using the device\'s camera.</string>
+    <string name="pref_motion_wake_summary">Wakes the device screen when motion detected.</string>
+    <string name="pref_camera_bright_summary">Increases the screen brightness when motion or face detected.</string>
+    <string name="pref_motion_leniency_description">The maximum tolerance of the difference between images. A lower tolerance means motion is more sensitive (1 – 20).</string>
+    <string name="pref_motion_luma_description">Minimum brightness level to detect motion. No motion will be detected if brightness falls below this value (1 – 1000).</string>
+    <string name="pref_mjpeg_streaming_description">Use the device camera as a live MJPEG stream. Connect to the stream using the device IP address, HTTP Port, and end point: http://%1$s:%2$s/camera/stream</string>
+    <string name="pref_mjpeg_streaming_description_token">Use the device camera as a live MJPEG stream. Connect to the stream using the device IP address, HTTP Port, and end point: http://%1$s:%2$s/camera/stream?token=YOUR_TOKEN</string>
+    <string name="title_setting_http_token">Access Token</string>
+    <string name="pref_http_token_summary_off">Not set. Anyone on the network can use the REST API and watch the camera stream.</string>
+    <string name="pref_http_token_summary_on">Set. Every request needs the token, as a Bearer token, as the password in basic authentication, or as ?token= on the URL.</string>
+    <string name="pref_mjpeg_streaming_title">MJPEG Streaming</string>
+    <string name="pref_http_description">Control the application over HTTP using REST API calls. To find out which commands work with, review the help documentation.</string>
+    <string name="pref_launchurl_summary">Enter the fully qualified URL for your home automation dashboard or path to file on the local device (requires storage access permission).</string>
+    <string name="pref_show_browser_activity_summary">Display browser loading progress.</string>
+    <string name="pref_prevent_sleep_summary">When active, keeps the screen on.</string>
+    <string name="pref_start_boot_summary">Will start the application upon system boot.</string>
+    <string name="pref_zoom_level_summary">Zooms the browser level (experimental). With GeckoView, a change applies the next time the app starts.</string>
+    <string name="pref_additional_settings_title">Additional Settings</string>
+    <string name="pref_application_settings_title">Application Settings</string>
+    <string name="pref_face_detection_title">Face Detection</string>
+    <string name="pref_enable_face_detection_summary">Enables face detection.</string>
+    <string name="pref_face_wake_summary">Turns on the screen when face detected.</string>
+    <string name="pref_button_motion_detection">Motion Detection</string>
+    <string name="pref_button_face_detection">Face Detection</string>
+    <string name="pref_button_qrcode_reader">QR Code Reader</string>
+    <string name="pref_button_camera_test">Test the camera settings.</string>
+    <string name="toast_qr_code_read">QR Code Read....</string>
+    <string name="pref_camera_motion_time_summary">Amount of time before the screen dims after brightness is set (requires value above 0).</string>
+    <string name="pref_rest_api_title">REST API Settings</string>
+    <string name="pref_camera_test_title">Camera Test</string>
+    <string name="pref_camera_test_button_title">Camera Test</string>
+    <string name="pref_camera_title">Camera</string>
+    <string name="pref_camera_brightness_title">Camera Activated Brightness</string>
+    <string name="pref_camera_streaming_title">Camera Streaming</string>
+    <string name="toast_too_dark_motion">Too dark for motion detection</string>
+    <string name="toast_motion_detected">Motion Detected!</string>
+    <string name="toast_face_detected">Face Detected!</string>
+    <string name="toast_qrcode_read">QR Code %1$s</string>
+    <string name="preference_title_notifications">Notifications</string>
+    <string name="preference_title_mqtt_notifications">MQTT Notifications</string>
+    <string name="preference_summary_mqtt_notifications">Speak notifications from an MQTT message.</string>
+    <string name="pref_mqtt_settings_category">TTS Notifications</string>
+    <string name="preference_tts_voice">TTS Voice</string>
+    <string name="preference_tts">TTS Notifications</string>
+    <string name="preference_summary_tts">Use Text-To-Speech to speak the payload value of an MQTT message.</string>
+    <string name="pref_ignore_ssl_errors_summary">Do not show a warning in case of a SSL error.</string>
+
+    <string name="error_mqtt_connection">The MQTT client connection wasn\'t established or was closed unexpectedly. Will try to reconnect.</string>
+    <string name="error_mqtt_subscription">Couldn\'t subscribe to the MQTT topics, check the MQTT broker settings or your connection.</string>
+    <string name="text_android_channel_name">WallPanel Pro Running</string>
+    <string name="text_android_channel_description">WallPanel Pro Running…</string>
+    <string name="text_restart_channel_name">WallPanel Pro Restarting</string>
+    <string name="text_restart_channel_description">Reopens the dashboard after the application restarts.</string>
+    <string name="gecko_crash_notification_title">WallPanel Pro</string>
+    <string name="gecko_crash_notification_message">Recovering the browser…</string>
+    <string name="text_boot_waiting">Waiting for the network and the clock…</string>
+    <string name="text_restart_notification_title">WallPanel Pro Restarting</string>
+    <string name="text_restart_notification_message">Tap to reopen the dashboard.</string>
+    <string name="text_foreground_notification_title">WallPanel Pro</string>
+    <string name="text_foreground_notification_message">Tap to go back to the dashboard.</string>
+    <string name="text_camera_front">Front</string>
+    <string name="text_camera_back">Back</string>
+    <string name="toast_camera_source_error">Could not start camera source, you may want to try again.</string>
+    <string name="pref_user_agent_title">User Agent String (Optional)</string>
+    <string name="pref_user_agent_summary">Set the browser user agent stream if needed to load the dashboard (leave blank otherwise)</string>
+    <string name="pref_camera_fps_title">Camera FPS</string>
+    <string name="pref_camera_fps_summary">Set the camera speed, use lower value for older values if you see a dark image during testing (default is 15).</string>
+    <string name="pref_camera_motionframeskip_title">Motion Frame Skip</string>
+    <string name="pref_camera_motionframeskip_summary">Process motion detection every Nth frame to reduce CPU usage. Higher values = lower CPU, slower detection. Set to 0 to disable frame skipping (default is 5).</string>
+    <string name="pref_camera_only_screensaver_title">Camera Only During Screensaver</string>
+    <string name="pref_camera_only_screensaver_summary">Only activate camera when screensaver is active to save CPU and battery.</string>
+    <string name="pref_camera_wake_time_title">Screen On After Detection</string>
+    <string name="pref_camera_wake_time_summary">Seconds the screen stays on when motion or a face wakes it. 0 uses the screensaver\'s inactivity time.</string>
+    <string name="pref_camera_resolution_title">Camera Resolution</string>
+    <string name="pref_camera_resolution_summary">The size the camera runs at. Lower sizes use less CPU; motion detection works the same at every size. A camera that does not support the size picked opens at the closest one it has.</string>
+    <string-array name="camera_resolution_names">
+        <item>320x240 (low)</item>
+        <item>640x480 (standard)</item>
+        <item>1280x720 (HD, newer devices only)</item>
+    </string-array>
+    <string name="pref_camera_boost_title">Motion Boost</string>
+    <string name="title_setting_camera_boost_enabled">Boost Camera on Motion</string>
+    <string name="pref_camera_boost_summary">When motion is detected, switch the camera to the boost resolution and frame rate, and back once there has been no motion for the hold time. Each switch pauses the camera for a few seconds.</string>
+    <string name="title_setting_camera_boost_resolution">Boost Resolution</string>
+    <string name="title_setting_camera_boost_fps">Boost FPS</string>
+    <string name="title_setting_camera_boost_hold">Boost Hold Time</string>
+    <string name="pref_camera_boost_hold_description">Seconds without motion before the camera goes back to its normal resolution and frame rate.</string>
+    <string name="pref_motion_reset_title">Motion Reset Time</string>
+    <string name="pref_motion_reset_description">The time (in seconds) before resetting the motion detector.</string>
+    <string name="text_front">Front</string>
+    <string name="text_back">Back</string>
+    <string name="text_camera_pattern">{0}: {1} Camera {3}x{4} {2}º</string>
+
+    <string name="pref_title_battery">Battery</string>
+    <string name="pref_summary_battery">Battery Level, USB Plugged, AC Plugged, Charging</string>
+    <string name="pref_title_cpu">CPU Usage</string>
+    <string name="pref_summary_cpu">System CPU usage percentage</string>
+    <string name="pref_title_memory">Memory Usage</string>
+    <string name="pref_summary_memory">System memory usage in MB</string>
+    <string name="text_loading_percent">Loading %1$s%% %2$s</string>
+    <string name="dialog_no_camera_permissions">This feature requires the camera permissions. Go to the device settings, then turn on permissions for this application.</string>
+    <string name="toast_storage_granted">Storage permissions granted…</string>
+    <string name="toast_storage_denied">Storage permissions denied…</string>
+    <string name="button_cancel">Cancel</string>
+    <string name="button_continue">Continue</string>
+    <string name="dialog_title_ssl_error">SSL Certificate Error</string>
+    <string name="dialog_message_ssl_continue">Do you want to continue anyway?</string>
+    <string name="dialog_message_ssl_not_yet_valid">The certificate is not yet valid.</string>
+    <string name="dialog_message_ssl_mismatch">The certificate Hostname is mismatched.</string>
+    <string name="dialog_message_ssl_expired">The certificate has expired.</string>
+    <string name="dialog_message_ssl_untrusted">The certificate authority is not trusted.</string>
+    <string name="dialog_message_ssl_generic">SSL certificate error.</string>
+    <string name="dialog_message_invalid_intent">Invalid Intent URI received</string>
+    <string name="toast_no_app_for_link">No app on this device can open that link</string>
+    <string name="toast_geckoview_failed">GeckoView failed to start, using WebView</string>
+    <string name="title_setting_overlay_permission">Reopen After a Restart</string>
+    <string name="pref_overlay_permission_granted">Allowed. The dashboard comes back by itself after a crash or a restart.</string>
+    <string name="pref_overlay_permission_denied">Not allowed. Tap to allow Display over other apps: without it, Android keeps the dashboard closed after a crash or a restart while the screen is on.</string>
+    <string name="dialog_overlay_permission_title">Reopen the dashboard by itself?</string>
+    <string name="dialog_overlay_permission_message">Android only lets WallPanel bring the dashboard back after a crash or a restart, while the screen is on, if it may display over other apps. Allow it on the next screen.</string>
+    <string name="toast_overlay_settings_missing">This device has no setting for displaying over other apps</string>
+    <string name="hint_username">Username</string>
+    <string name="hint_password">Password</string>
+    <string name="dialog_missing_webview_warning">This device does not have the WebView component installed, please install the component from the Google Play store.</string>
+    <string name="error_missing_vision_lib">Missing appropriate libraries to process Face detection or Barcode reading. These features may not work on this device.</string>
+    <string name="toast_empty_url">Url is empty…</string>
+    <string name="pref_browser_refresh_summary">When active, allows you to pull down on the browser window to refresh the page.</string>
+    <string name="pref_browser_refresh_title">Browser Refresh</string>
+    <string name="error_mqtt_exception">There was an error initializing the MQTT client, please check your settings.</string>
+
+    <string name="preference_title_screen">Display Settings</string>
+    <string name="preference_title_screen_saver_settings">Screensaver</string>
+    <string name="preference_summary_screen_saver_settings">When active, uses a built-in clock screen saver.</string>
+    <string name="preference_title_screen_saver">Clock Screen Saver</string>
+    <string name="preference_summary_screen_saver_settings_wallpaper">When active, shows the photos in the Photo Folder, or random photos from picsum.photos without one</string>
+    <string name="preference_title_screen_saver_wallpaper">Wallpaper Screen Saver</string>
+    <string name="preference_summary_screen_saver_settings_blank">When active, the screensaver displays a blank screen</string>
+    <string name="preference_title_screen_saver_blank">Blank Screen Saver</string>
+    <string name="preference_summary_screen_saver_settings_dim">When active, the screensaver only dims the screen</string>
+    <string name="preference_title_screen_saver_dim">Dim Screen Saver</string>
+
+    <string name="preference_title_inactivity">Start screensaver after…</string>
+    <string name="preference_title_screensaver_dim">Dim screen…</string>
+    <string name="preference_summary_inactivity_seconds">After %1$s seconds of inactivity screensaver is active.</string>
+    <string name="preference_summary_inactivity_minutes">After %1$s minute(s) of inactivity screensaver is active.</string>
+    <string name="preference_summary_dim_screensaver" formatted="false">By %1$s percent when screensaver is active.</string>
+
+    <string name="preference_camera_flip_title">Rotate Camera</string>
+    <string name="preference_camera_flip_summary">Depending on your camera, you may need to rotate or flip the camera. Currently %1$s.</string>
+    <string name="error_no_web_browser">You have no application to support opening web links.</string>
+    <string name="toast_connect_retry">Trying to reconnect…</string>
+
+    <string name="shortcut_settings_disabled_message">Shortcut disabled. You can enable in App settings</string>
+    <string name="shortcut_settings_shortlabel">Settings</string>
+    <string name="shortcut_settings_longlabel">Open WallPanel Pro settings</string>
+    <string name="shortcut_settings_id">shortcutForSettings</string>
+    <string name="pref_summary_gecko">Use FireFox Gecko as the default browser (experimental).</string>
+    <string name="pref_title_gecko">Use FireFox Browser</string>
+    <string name="toast_screen_brightness_captured">Your screen brightness level has been saved!</string>
+    <string name="pref_button_brightness_summary">Click to update and save the currently set device brightness as the value to return to after dimming.</string>
+
+    <string name="preference_summary_image_rotation">Time in minutes between image refresh. Currently %1$s.</string>
+    <string name="preference_title_image_rotation">Image Rotation Interval</string>
+    <string name="mqtt_sensor_battery_level">Battery Level</string>
+    <string name="mqtt_sensor_usb_plugged">USB Plugged</string>
+    <string name="mqtt_sensor_ac_plugged">AC Plugged</string>
+    <string name="mqtt_sensor_charging">Charging</string>
+    <string name="mqtt_sensor_temperature">Temperature</string>
+    <string name="mqtt_sensor_light">Light</string>
+    <string name="mqtt_sensor_proximity">Proximity</string>
+    <string name="mqtt_sensor_magnetic_field">Magnetic Field</string>
+    <string name="mqtt_sensor_pressure">Pressure</string>
+    <string name="mqtt_sensor_humidity">Humidity</string>
+    <string name="mqtt_sensor_cpu_usage">CPU Usage</string>
+    <string name="mqtt_sensor_memory_usage">Memory Usage</string>
+    <string name="mqtt_sensor_storage_free">Storage Free</string>
+    <string name="mqtt_sensor_uptime">Uptime</string>
+    <string name="mqtt_sensor_wifi_signal">Wifi Signal</string>
+    <string name="mqtt_sensor_ip_address">IP Address</string>
+    <string name="mqtt_sensor_app_version">App Version</string>
+    <string name="mqtt_sensor_android_version">Android Version</string>
+    <string name="mqtt_sensor_current_url">Current URL</string>
+    <string name="mqtt_sensor_qr_code">QR Code</string>
+    <string name="mqtt_sensor_face_detected">Face Detected</string>
+    <string name="mqtt_sensor_motion_detected">Motion Detected</string>
+    <string name="mqtt_sensor_shell_result">Shell Result</string>
+
+    <!-- Home Assistant discovery entity names for the remote control commands -->
+    <string name="mqtt_control_reload">Reload Page</string>
+    <string name="mqtt_control_clear_cache">Clear Cache</string>
+    <string name="mqtt_control_relaunch">Relaunch Dashboard</string>
+    <string name="mqtt_control_restart_app">Restart App</string>
+    <string name="mqtt_control_wake">Wake Screen</string>
+    <string name="mqtt_control_play_notification">Play Notification Sound</string>
+    <string name="mqtt_control_foreground">Bring to Front</string>
+    <string name="mqtt_control_notify">Notification</string>
+    <string name="mqtt_control_screensaver_mode">Screensaver Type</string>
+    <string name="mqtt_control_inactivity_time">Screensaver Timeout</string>
+    <string name="mqtt_control_screensaver_dim">Screensaver Dim Level</string>
+    <string name="mqtt_control_prevent_sleep">Prevent Sleep</string>
+    <string name="mqtt_control_dark_theme">Dark Theme</string>
+    <string name="mqtt_control_screensaver_url">Screensaver URL</string>
+    <string name="mqtt_control_settings">Open Settings</string>
+    <string name="mqtt_control_screen">Keep Screen Awake</string>
+    <string name="mqtt_control_camera">Camera</string>
+    <string name="mqtt_control_stream">Camera Stream</string>
+    <string name="mqtt_control_camera_resolution">Camera Resolution</string>
+    <string name="mqtt_control_camera_fps">Camera FPS</string>
+    <string name="mqtt_control_screensaver">Screensaver</string>
+    <string name="mqtt_control_brightness">Brightness</string>
+    <string name="mqtt_control_volume">Volume</string>
+    <string name="mqtt_control_url">Navigate URL</string>
+    <string name="mqtt_control_speak">Text to Speech</string>
+    <string name="mqtt_control_toast">Toast Message</string>
+    <string name="mqtt_control_shell">Shell Command</string>
+
+    <string name="preference_title_camera_facesize">Minimum Face Size</string>
+    <string name="preference_summary_camera_facesize">A face will be detected only if it takes more than %1$s\%% of the image. 0 percent detects far faces.</string>
+
+    <string name="preference_title_camera_facerotation">Check Face Rotation</string>
+    <string name="preference_summary_camera_facerotation">A face will be detected only if it looks straight to the camera.</string>
+    <string name="pref_category_mqtt_discovery">MQTT Discovery</string>
+    <string name="pref_description_mqtt_discovery">MQTT Discovery will publish device sensor data on the MQTT channel that can be discovered automatically by your home automation platform. Note that you must allow enable sensor data in the Sensors settings.</string>
+    <string name="toast_error_face_size">Please enter a number value between 0 and 100.</string>
+    <string name="toast_error_motion_latency">Please enter a number value between 0 and 20.</string>
+    <string name="toast_error_bad_decimal">Please enter a number value and use only a single decimal (.) point.</string>
+
+    <string name="toast_code_match">Code matches current code, enter a different code.</string>
+    <string name="toast_code_alarm_set">Code has been set!</string>
+    <string name="toast_code_unchanged">Code unchanged!</string>
+    <string name="toast_code_changed">Code changed successfully!</string>
+    <string name="toast_code_not_match">Code does not match, try again.</string>
+    <string name="toast_code_invalid">Code is invalid, please try again.</string>
+    <string name="toast_cache_cleared">Browser cache cleared successfully!</string>
+
+    <string name="pref_clear_cache_title">Clear Cache</string>
+    <string name="pref_clear_cache_confirm">This will clear the browser cache, history, and cookies. The page will reload with fresh content. Continue?</string>
+
+    <string name="preference_summary_security_code">Set the code to access the settings (default is 1234).</string>
+    <string name="preference_title_security_code">Security Code</string>
+    <string name="preference_title_settings_button_disable">Settings Disabled</string>
+    <string name="preference_summary_settings_button_disable">Removes the settings button from the screen. Settings then open only with the settings command or the Home Assistant Settings button.</string>
+    <string name="preference_summary_settings_button_disable_shortcut">Removes the settings button from the screen. Settings then open only with the settings command, the Home Assistant Settings button, or the app shortcut in the launcher.</string>
+    <string name="dialog_settings_button_disable_title">Remove the settings button?</string>
+    <string name="dialog_settings_button_disable_message">Nothing on the dashboard will open the settings any more. To get back in, send the settings command over MQTT or HTTP ({\"settings\": true}), or press the Settings button WallPanel adds to Home Assistant through MQTT discovery.\n\nTo keep a button you can still tap, make it transparent instead.</string>
+    <string name="dialog_settings_button_disable_message_shortcut">Nothing on the dashboard will open the settings any more. To get back in, long-press the WallPanel icon in the launcher and pick Settings, send the settings command over MQTT or HTTP ({\"settings\": true}), or press the Settings button WallPanel adds to Home Assistant through MQTT discovery.\n\nTo keep a button you can still tap, make it transparent instead.</string>
+    <string name="button_settings_button_disable">Remove</string>
+    <string name="preference_title_settings_code_required">Require Security Code</string>
+    <string name="preference_summary_settings_code_required">Require the security code whenever Settings open: from the dashboard button, the settings command or Home Assistant.</string>
+    <string name="preference_summary_settings_code_required_shortcut">Require the security code whenever Settings open: from the dashboard button, the settings command, Home Assistant or the launcher shortcut.</string>
+    <string name="title_enter_code">Enter Code</string>
+    <string name="text_confirm_code">Please confirm the new code.</string>
+    <string name="text_enter_new_code">Please enter the new code.</string>
+    <string name="dialog_enter_code">Enter code</string>
+
+    <string name="preference_summary_broker">Set MQTT broker service address. For tcp/ssl exclude the prefix (192.168.1.1). For others, include the prefix (http://192.168.1.1).</string>
+    <string name="preference_tls_connection">SSL/TLS Connection</string>
+    <string name="preference_summary_tls_connection">Listen to broker on port 8883 with SSL/TLS.</string>
+    <string name="preference_title_port">Service Port</string>
+    <string name="preference_summary_port">Set the service port value, usually 8123 unless secure.</string>
+    <string name="preference_summary_command_topic">Set the command topic value to send commands to the MQTT service.</string>
+    <string name="preference_summary_state_topic">Set the state topic value to receive messages from the MQTT service.</string>
+    <string name="preference_title_username">Username</string>
+    <string name="preference_summary_username">Set the service username (if needed).</string>
+    <string name="preference_title_password">Password</string>
+    <string name="preference_summary_password">Set the service password (if needed).</string>
+    <string name="preference_client_id">Client Id</string>
+    <string name="preference_summary_client_id">Set the client Id if required by service.</string>
+    <string name="pref_web_saver_title">Web Screensaver</string>
+    <string name="pref_web_saver_description">Use a web page as a screensaver.</string>
+    <string name="pref_web_screen_url_title">Web Screensaver Url</string>
+    <string name="pref_web_screen_url_description">Enter the url to use as a web screensaver.</string>
+
+    <!-- GeckoView Settings -->
+    <string name="key_use_geckoview">pref_use_geckoview</string>
+    <string name="default_use_geckoview">false</string>
+    <string name="title_use_geckoview">Use GeckoView</string>
+    <string name="summary_use_geckoview">Mozilla browser engine with modern web standards. Restart required.</string>
+
+    <string name="key_use_geckoview_suspend_seconds">pref_use_geckoview_suspend_seconds</string>
+    <string name="default_use_geckoview_suspend_seconds">30</string>
+    <string name="title_use_geckoview_suspend_seconds">GeckoView Background Suspend Delay</string>
+    <string name="summary_use_geckoview_suspend_seconds">Suspends GeckoView to stop background CPU use after the screen has been off this many seconds. Currently %1$s. 0 disables suspension.</string>
+
+
+    <!-- Scheduled Tasks -->
+    <string name="key_setting_schedules">pref_scheduled_tasks</string>
+    <string name="title_scheduled_tasks">Scheduled Tasks</string>
+    <string name="summary_scheduled_tasks">Run an action at a set time on the days you choose.</string>
+    <string name="text_no_scheduled_tasks">No scheduled tasks yet. Use the + button to add one.</string>
+    <string name="menu_title_add_schedule">Add Task</string>
+    <string name="content_description_delete_schedule">Delete task</string>
+    <string name="dialog_title_add_schedule">Add Task</string>
+    <string name="dialog_title_edit_schedule">Edit Task</string>
+    <string name="schedule_label_time">Time</string>
+    <string name="schedule_label_days">Days</string>
+    <string name="schedule_label_action">Action</string>
+    <string name="schedule_label_enabled">Enabled</string>
+    <string name="schedule_hint_url">Dashboard or page URL</string>
+    <string name="schedule_hint_shell">Shell command</string>
+    <string name="schedule_summary_every_day">Every day</string>
+    <string name="schedule_summary_separator">" · "</string>
+    <string name="schedule_summary_disabled">Disabled</string>
+    <string name="schedule_time_format">%1$02d:%2$02d</string>
+    <string name="schedule_shell_disabled_warning">Shell commands are turned off. Turn on Shell Commands in HTTP Settings for this task to run.</string>
+    <string name="button_delete">Delete</string>
+    <string name="button_save">Save</string>
+    <string name="toast_schedule_saved">Task saved.</string>
+    <string name="toast_schedule_deleted">Task deleted.</string>
+    <string name="toast_schedule_no_days">Choose at least one day.</string>
+    <string name="toast_schedule_payload_required">Enter a value for this action.</string>
+
+    <string-array name="schedule_action_names">
+        <item>Restart Application</item>
+        <item>Reload Page</item>
+        <item>Clear Cache</item>
+        <item>Relaunch Dashboard</item>
+        <item>Browse To URL</item>
+        <item>Shell Command</item>
+    </string-array>
+
+    <string-array name="schedule_day_names_short">
+        <item>Sun</item>
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+    </string-array>
+
+    <string-array name="flip_directions">
+        <item>None</item>
+        <item>Rotate Left</item>
+        <item>Rotate Right</item>
+        <item>Rotate 180°</item>
+    </string-array>
+
+    <string-array name="clock_size_names">
+        <item>Normal</item>
+        <item>Large</item>
+        <item>Extra Large</item>
+        <item>Huge</item>
+    </string-array>
+
+    <string-array name="inactivity_times">
+        <item>15 seconds</item>
+        <item>30 seconds</item>
+        <item>1 minute</item>
+        <item>2 minutes</item>
+        <item>3 minutes</item>
+        <item>5 minutes</item>
+        <item>10 minutes</item>
+        <item>30 minutes</item>
+    </string-array>
+
+    <string-array name="inactivity_values">
+        <item>15000</item>
+        <item>30000</item>
+        <item>60000</item>
+        <item>120000</item>
+        <item>180000</item>
+        <item>300000</item>
+        <item>600000</item>
+        <item>1800000</item>
+    </string-array>
+
+    <string-array name="settings_location_labels">
+        <item>Bottom right</item>
+        <item>Bottom left</item>
+        <item>Top right</item>
+        <item>Top left</item>
+    </string-array>
+
+    <string-array name="settings_location_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
+
+
+    <string name="title_setting_browser_reload_on_wake">Reload After Screensaver</string>
+    <string name="summary_setting_browser_reload_on_wake">Reloads the page when the screensaver is dismissed, so it does not show stale values.</string>
+    <string name="title_setting_browser_idle_return">Return to Dashboard</string>
+    <string name="summary_setting_browser_idle_return">Minutes without a touch after which the dashboard loads again if another page is showing. Currently %1$s. 0 turns this off.</string>
+    <string name="title_setting_browser_reload_interval">Reload Interval</string>
+    <string name="summary_setting_browser_reload_interval">Minutes between reloads of the page. Currently %1$s. 0 turns this off.</string>
+
+    <string name="title_setting_camera_mirror">Mirror Camera</string>
+    <string name="summary_setting_camera_mirror">Flips the camera stream left to right, after the rotation above.</string>
+
+    <string name="title_screensaver_clock_size">Clock Size</string>
+    <string name="title_screensaver_clock_move">Move Clock</string>
+    <string name="summary_screensaver_clock_move">Moves the clock every minute so it does not burn into the screen.</string>
+    <string name="title_screensaver_photo_folder">Photo Folder</string>
+    <string name="summary_screensaver_photo_folder_none">None chosen: random photos from the web</string>
+    <string name="button_screensaver_photo_folder_change">Choose Another</string>
+    <string name="button_screensaver_photo_folder_clear">Use Web Photos</string>
+    <string name="toast_screensaver_photo_folder_failed">Could not keep access to that folder</string>
+
+    <string name="title_setting_exit">Exit WallPanel</string>
+    <string name="summary_setting_exit">Closes WallPanel. MQTT, the HTTP server and the camera stop until it is opened again.</string>
+    <string name="dialog_exit_title">Exit WallPanel?</string>
+    <string name="dialog_exit_message">MQTT, the HTTP server and the camera stop until WallPanel is opened again, so it can\'t be controlled remotely in the meantime.</string>
+    <string name="dialog_exit_message_home">MQTT, the HTTP server and the camera stop until WallPanel is opened again, so it can\'t be controlled remotely in the meantime.\n\nWallPanel is the home app, so Android would open it again straight away. The home app setting opens next for another one to be picked.</string>
+    <string name="button_exit">Exit</string>
+
+    <string name="title_setting_app_return_minutes">Return to WallPanel</string>
+    <string name="summary_setting_app_return_minutes">Minutes after which WallPanel comes back to the front when another app was left open. Currently %1$s. 0 turns this off.</string>
+
+    <string name="title_setting_sensors_proximity_wake">Proximity Wakes Screen</string>
+    <string name="summary_setting_sensors_proximity_wake">Turns the screen on when something comes close to the proximity sensor. It stays on for Screen On After Detection in the camera settings.</string>
+    <string name="title_setting_sensors_proximity">Proximity</string>
+
+    <string name="pref_speech_category">Home Assistant</string>
+    <string name="title_setting_speech_ha_enabled">Speak Through Home Assistant</string>
+    <string name="summary_setting_speech_ha_enabled">The speak command asks Home Assistant to turn the message into audio and plays it, instead of using this device\'s text to speech. Falls back to the device if Home Assistant can\'t be reached.</string>
+    <string name="title_setting_speech_ha_url">Home Assistant Address</string>
+    <string name="summary_setting_speech_ha_url_default">Taken from the dashboard address: %1$s</string>
+    <string name="title_setting_speech_ha_token">Home Assistant Access Token</string>
+    <string name="summary_setting_speech_ha_token_off">Not set. Create a long-lived access token on your Home Assistant profile page.</string>
+    <string name="summary_setting_speech_ha_token_on">Set.</string>
+    <string name="title_setting_speech_ha_engine">Text-to-Speech Entity</string>
+    <string name="summary_setting_speech_ha_engine_default">Not set, the first one Home Assistant has is used. Example: tts.google_translate_en_com</string>
+    <string name="title_setting_speech_ha_language">Language</string>
+    <string name="summary_setting_speech_ha_language_default">Not set, the engine\'s own language is used. Example: en</string>
+
+    <string name="title_setting_voice_enabled">Voice Assistant</string>
+    <string name="summary_setting_voice_enabled">Shows a microphone button on the dashboard. Tap it and speak, and Home Assistant\'s Assist answers. Needs the address and access token above.</string>
+    <string name="title_setting_voice_pipeline">Assist Pipeline</string>
+    <string name="summary_setting_voice_pipeline_default">Not set, Home Assistant\'s preferred assistant is used. Takes a pipeline id or name.</string>
+    <string name="voice_connecting">Connecting to Home Assistant…</string>
+    <string name="voice_listening">Listening…</string>
+    <string name="voice_thinking">Working on it…</string>
+    <string name="voice_not_configured">The voice assistant needs Home Assistant\'s address and an access token, see Settings.</string>
+    <string name="voice_no_microphone">The voice assistant needs the microphone permission.</string>
+    <string name="voice_microphone_failed">The microphone could not be opened.</string>
+    <string name="voice_no_speech_to_text">No speech-to-text: Home Assistant\'s assistant has none, and this device has no speech recogniser.</string>
+    <string name="voice_not_heard">Sorry, I didn\'t catch that.</string>
+    <string name="voice_connection_failed">Could not reach Home Assistant.</string>
+    <string name="voice_auth_failed">Home Assistant refused the access token.</string>
+    <string name="voice_failed">The assistant failed: %1$s</string>
+    <string name="content_description_voice">Voice assistant</string>
+    <string name="mqtt_control_assist">Voice Assistant</string>
+
+    <string name="pref_navigation_category">Navigation</string>
+    <string name="title_setting_browser_swipe_navigation">Swipe From the Edges</string>
+    <string name="summary_setting_browser_swipe_navigation">Swipe in from the left edge to go back a page, from the right edge to go forward. Leave this off with a dashboard that uses swipes of its own near the edges.</string>
+    <string name="title_setting_browser_nav_buttons">Back and Home Buttons</string>
+    <string name="summary_setting_browser_nav_buttons">Shows a back button and a button that goes back to the dashboard.</string>
+    <string name="title_setting_browser_third_party_cookies">Third-Party Cookies</string>
+    <string name="summary_setting_browser_third_party_cookies">Lets pages embedded in the dashboard, such as an iframe card, keep cookies. Some, like a Squeezebox or Grafana panel, say cookies are not allowed without it.</string>
+    <string name="title_setting_browser_remote_debugging">Remote Debugging</string>
+    <string name="summary_setting_browser_remote_debugging">Lets a computer connected over USB or Wi-Fi ADB see the dashboard\'s console and network errors: chrome://inspect in Chrome for the WebView, about:debugging in Firefox for GeckoView. Leave it off in normal use.</string>
+    <string name="toast_remote_debugging_on">Remote debugging on. Open chrome://inspect in Chrome.</string>
+    <string name="toast_remote_debugging_on_gecko">Remote debugging on. Open about:debugging in Firefox.</string>
+    <string name="content_description_back">Back</string>
+    <string name="content_description_home">Dashboard</string>
+
+    <string name="pref_login_category">Dashboard Login</string>
+    <string name="title_setting_browser_login_username">Username</string>
+    <string name="summary_setting_browser_login_username_off">Not set. For a dashboard behind a username and password (HTTP basic authentication). The browser asks instead.</string>
+    <string name="title_setting_browser_login_password">Password</string>
+    <string name="summary_setting_browser_login_password_off">Not set.</string>
+    <string name="summary_setting_browser_login_password_on">Set.</string>
+    <string name="summary_setting_browser_login_username_on">%1$s, given to the dashboard\'s own server only: %2$s</string>
+    <string name="dialog_title_login">Log in to %1$s</string>
+
+    <string name="pref_lockdown_category">Lockdown</string>
+    <string name="title_setting_app_lockdown">Lockdown</string>
+    <string name="summary_setting_app_lockdown">Keeps WallPanel on screen: Home, Recents and the notification shade stop working. Android pins the screen and shows how to unpin it. As the device owner, WallPanel locks without asking and cannot be unpinned.</string>
+    <string name="summary_setting_app_lockdown_owner">Keeps WallPanel on screen: Home, Recents and the notification shade stop working, and there is no way out other than these settings or a command.</string>
+    <string name="title_setting_app_lockdown_apps">Apps Allowed in Lockdown</string>
+    <string name="summary_setting_app_lockdown_apps_off">None. Package names, separated by commas, of apps the dashboard may open while locked down. Device owner only.</string>
+    <string name="summary_setting_app_lockdown_apps_on">%1$s. Device owner only.</string>
+    <string name="title_setting_device_admin">Device Admin</string>
+    <string name="summary_device_admin_off">Off. Tap to let WallPanel turn the screen off. Device owner, set once over adb, adds full lockdown and reboot: adb shell dpm set-device-owner %1$s</string>
+    <string name="summary_device_admin_on">WallPanel may turn the screen off. Tap to take that back. Device owner, set once over adb, adds full lockdown and reboot: adb shell dpm set-device-owner %1$s</string>
+    <string name="summary_device_admin_owner">WallPanel is the device owner: full lockdown, screen off and reboot. Tap to give it up.</string>
+    <string name="device_admin_explanation">Lets WallPanel turn the screen off when Home Assistant or a command asks.</string>
+    <string name="dialog_device_admin_remove_title">Stop being device admin?</string>
+    <string name="dialog_device_admin_remove_message">WallPanel will no longer be able to turn the screen off.</string>
+    <string name="dialog_device_owner_remove_title">Give up device owner?</string>
+    <string name="dialog_device_owner_remove_message">Lockdown falls back to screen pinning, and the screen off and reboot commands stop working. Making WallPanel the device owner again needs adb, and Android only allows it on a device with no accounts added.</string>
+    <string name="button_remove">Remove</string>
+    <string name="toast_device_admin_failed">Could not change device admin</string>
+    <string name="toast_lockdown_app_blocked">Lockdown does not allow that app</string>
+    <string name="toast_lockdown_failed">Could not lock down: %1$s</string>
+    <string name="mqtt_control_lockdown">Lockdown</string>
+    <string name="mqtt_control_screen_off">Screen Off</string>
+    <string name="mqtt_control_reboot">Reboot</string>
+
+    <string name="pref_backup_category">Backup</string>
+    <string name="title_settings_export">Export Settings</string>
+    <string name="summary_settings_export">Saves these settings to a file, to set up another device or this one again.</string>
+    <string name="title_settings_import">Import Settings</string>
+    <string name="summary_settings_import">Loads settings from an exported file and restarts WallPanel.</string>
+    <string name="settings_export_secrets">Include passwords, access tokens and the settings code</string>
+    <string name="settings_import_keep_identity">Keep this device\'s MQTT client ID, base topic and device name</string>
+    <string name="settings_import_message">Settings in the file replace this device\'s. Settings the file does not have are left as they are. WallPanel restarts afterwards.</string>
+    <string name="button_export">Export</string>
+    <string name="button_import">Import</string>
+    <string name="toast_settings_exported">Settings exported</string>
+    <string name="toast_settings_export_failed">Could not save the settings file</string>
+    <string name="title_share_log">Share Log</string>
+    <string name="summary_share_log">Sends what WallPanel has been doing to someone who can help, or saves it to a file.</string>
+    <string name="message_share_log">Passwords and tokens are taken out, but the log still names your servers and the pages this device opened.</string>
+    <string name="button_share_log">Share</string>
+    <string name="button_save_log">Save</string>
+    <string name="toast_log_saved">Log saved</string>
+    <string name="toast_log_failed">Could not read the log</string>
+    <string name="toast_log_no_app">No app here can share a file, use Save instead</string>
+    <string name="toast_settings_import_failed">Not a WallPanel settings file</string>
+    <string name="toast_settings_import_write_failed">Could not save the imported settings</string>
+    <string name="toast_settings_imported">Settings imported, restarting</string>
+    <plurals name="toast_settings_imported_skipped">
+        <item quantity="one">Settings imported, restarting. %d setting was left out because it does not fit this version.</item>
+        <item quantity="other">Settings imported, restarting. %d settings were left out because they do not fit this version.</item>
+    </plurals>
+    <string name="toast_no_file_picker">This device has no file picker</string>
+</resources>
