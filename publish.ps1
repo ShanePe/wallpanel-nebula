@@ -110,9 +110,20 @@ try {
         throw "Could not locate the Git repository. The release version bump cannot be committed."
     }
 
-    $upstream = & git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>$null
-    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($upstream)) {
-        throw "The current Git branch has no upstream. Configure an upstream before publishing so the version bump can be pushed."
+    $remoteHead = @(& git ls-remote --symref origin HEAD 2>$null)
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not determine the default branch for remote 'origin'. Check the remote and your network connection."
+    }
+
+    $defaultBranchRef = @($remoteHead | Where-Object { $_ -match '^ref:\s+refs/heads/\S+\s+HEAD$' })
+    if ($defaultBranchRef.Count -ne 1) {
+        throw "Remote 'origin' did not report a default branch."
+    }
+
+    $defaultBranch = [regex]::Match($defaultBranchRef[0], '^ref:\s+refs/heads/(\S+)\s+HEAD$').Groups[1].Value
+    $currentBranch = & git branch --show-current
+    if ($LASTEXITCODE -ne 0 -or $currentBranch -cne $defaultBranch) {
+        throw "Check out the default branch '$defaultBranch' before publishing so the version bump is pushed to the correct branch."
     }
 
     $existingVersionDiff = @(& git diff --unified=0 -- $gradleRelativePath)
@@ -206,7 +217,7 @@ try {
         throw "Could not commit the version bump. The release APK was built, but the version bump remains uncommitted."
     }
 
-    & git push
+    & git push origin "HEAD:refs/heads/$defaultBranch"
     if ($LASTEXITCODE -ne 0) {
         throw "The version bump was committed locally but could not be pushed. Run 'git push' to retry."
     }
