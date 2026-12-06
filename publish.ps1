@@ -1,6 +1,6 @@
 # publish.ps1
 # Runs unit tests first, and only if successful, bumps the version build, builds release APK,
-# copies/renames it with version and build number, and uploads it to the local tablet API endpoint.
+# commits and pushes the version bump, copies/renames the APK, and uploads it to the tablet API.
 
 param(
     [string]$KeystorePath,
@@ -104,6 +104,44 @@ try {
         throw "Could not find $gradleFile"
     }
 
+    $gradleRelativePath = "WallPanel-Nebula/build.gradle"
+    $repoRoot = & git rev-parse --show-toplevel
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($repoRoot)) {
+        throw "Could not locate the Git repository. The release version bump cannot be committed."
+    }
+
+    $upstream = & git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>$null
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($upstream)) {
+        throw "The current Git branch has no upstream. Configure an upstream before publishing so the version bump can be pushed."
+    }
+
+    $existingVersionDiff = @(& git diff --unified=0 -- $gradleRelativePath)
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not inspect changes to the version file."
+    }
+
+    $changedVersionLines = @($existingVersionDiff | Where-Object {
+        $_ -match '^[+-]' -and $_ -notmatch '^(---|\+\+\+)'
+    })
+    if ($changedVersionLines.Count -gt 0) {
+        $removedBuildLines = @($changedVersionLines | Where-Object { $_ -match '^-def versionBuild = \d+.*$' })
+        $addedBuildLines = @($changedVersionLines | Where-Object { $_ -match '^\+def versionBuild = \d+.*$' })
+        if ($changedVersionLines.Count -ne 2 -or $removedBuildLines.Count -ne 1 -or $addedBuildLines.Count -ne 1) {
+            throw "The version file has changes beyond a prior build-number bump. Commit or discard them before publishing."
+        }
+
+        $removedBuildSuffix = [regex]::Replace($removedBuildLines[0], '^-def versionBuild = \d+', '')
+        $addedBuildSuffix = [regex]::Replace($addedBuildLines[0], '^\+def versionBuild = \d+', '')
+        if ($removedBuildSuffix -cne $addedBuildSuffix) {
+            throw "The version file has changes beyond a prior build-number bump. Commit or discard them before publishing."
+        }
+    }
+
+    & git diff --cached --quiet -- $gradleRelativePath
+    if ($LASTEXITCODE -ne 0) {
+        throw "The version file already has staged changes. Commit or unstage them before publishing."
+    }
+
     Write-Host "Reading version details from $gradleFile..." -ForegroundColor Cyan
     $content = Get-Content $gradleFile -Raw
 
@@ -156,6 +194,23 @@ try {
 
     Copy-Item -LiteralPath $sourceApk -Destination $destPath -Force
     Write-Host "SUCCESS! Release APK published to: $destPath" -ForegroundColor Green
+
+    Write-Host "Committing and pushing version bump..." -ForegroundColor Cyan
+    & git add -- $gradleRelativePath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not stage the version bump. The release APK was built, but the version bump was not committed."
+    }
+
+    & git commit --only -m "Bump release version to $versionName" -- $gradleRelativePath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not commit the version bump. The release APK was built, but the version bump remains uncommitted."
+    }
+
+    & git push
+    if ($LASTEXITCODE -ne 0) {
+        throw "The version bump was committed locally but could not be pushed. Run 'git push' to retry."
+    }
+    Write-Host "Version bump committed and pushed successfully." -ForegroundColor Green
 
     # Upload APK to local tablet control API
     $baseUrl = "http://tablet-control-api.home.lan/"
