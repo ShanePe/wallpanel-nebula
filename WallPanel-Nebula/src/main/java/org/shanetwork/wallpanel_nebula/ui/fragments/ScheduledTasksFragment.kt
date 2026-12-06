@@ -26,6 +26,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.Navigation
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -69,7 +71,6 @@ class ScheduledTasksFragment : Fragment() {
     override fun onAttach(context: Context) {
         AndroidSupportInjection.inject(this)
         super.onAttach(context)
-        setHasOptionsMenu(true)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -96,6 +97,26 @@ class ScheduledTasksFragment : Fragment() {
                 this?.setDisplayShowHomeEnabled(true)
                 this?.title = getString(R.string.title_scheduled_tasks)
             }
+
+            requireActivity().addMenuProvider(object : MenuProvider {
+                override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                    menuInflater.inflate(R.menu.menu_scheduled_tasks, menu)
+                }
+
+                override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                    return when (menuItem.itemId) {
+                        android.R.id.home -> {
+                            Navigation.findNavController(view).navigate(R.id.settings_action)
+                            true
+                        }
+                        R.id.action_add_schedule -> {
+                            showEditDialog(null)
+                            true
+                        }
+                        else -> false
+                    }
+                }
+            }, viewLifecycleOwner, Lifecycle.State.RESUMED)
         }
 
         binding?.scheduleList?.let { list ->
@@ -114,25 +135,6 @@ class ScheduledTasksFragment : Fragment() {
         binding?.scheduleList?.adapter = null
         binding = null
         super.onDestroyView()
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        super.onCreateOptionsMenu(menu, inflater)
-        inflater.inflate(R.menu.menu_scheduled_tasks, menu)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            android.R.id.home -> {
-                view?.let { Navigation.findNavController(it).navigate(R.id.settings_action) }
-                return true
-            }
-            R.id.action_add_schedule -> {
-                showEditDialog(null)
-                return true
-            }
-        }
-        return super.onOptionsItemSelected(item)
     }
 
     private fun showEditDialog(schedule: Schedule?) {

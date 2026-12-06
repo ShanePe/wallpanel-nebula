@@ -59,7 +59,6 @@ import org.shanetwork.wallpanel_nebula.network.HomeAssistantSpeech
 import org.shanetwork.wallpanel_nebula.persistence.SettingsBackup
 import org.shanetwork.wallpanel_nebula.persistence.Configuration.Companion.PREF_SCREENSAVER_DIM_VALUE
 import org.shanetwork.wallpanel_nebula.persistence.Configuration.Companion.PREF_SCREEN_BRIGHTNESS
-import org.shanetwork.wallpanel_nebula.ui.activities.SettingsActivity.Companion.PERMISSIONS_REQUEST_WRITE_SETTINGS
 import org.shanetwork.wallpanel_nebula.ui.views.GeckoViewWrapper
 import org.shanetwork.wallpanel_nebula.ui.views.SettingsCodeView
 import org.shanetwork.wallpanel_nebula.utils.AppExit
@@ -187,6 +186,19 @@ class SettingsFragment : BaseSettingsFragment() {
         uri?.let { setPhotoFolder(it) }
     }
 
+    private val writeSettingsPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (Settings.System.canWrite(requireActivity().applicationContext)) {
+                screenBrightness?.isChecked = true
+                configuration.useScreenBrightness = true
+                Toast.makeText(requireContext(), getString(R.string.toast_screen_brightness_captured), Toast.LENGTH_SHORT).show()
+                screenUtils.setScreenBrightnessLevels()
+            } else {
+                denyScreenBrightness()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
@@ -211,22 +223,6 @@ class SettingsFragment : BaseSettingsFragment() {
     override fun onAttach(context: Context) {
         AndroidSupportInjection.inject(this)
         super.onAttach(context)
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, intent: Intent?) {
-        super.onActivityResult(requestCode, resultCode, intent)
-        if (requestCode == PERMISSIONS_REQUEST_WRITE_SETTINGS) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                if (Settings.System.canWrite(requireActivity().applicationContext)) {
-                    screenBrightness?.isChecked = true
-                    configuration.useScreenBrightness = true
-                    Toast.makeText(requireContext(), getString(R.string.toast_screen_brightness_captured), Toast.LENGTH_SHORT).show()
-                    screenUtils.setScreenBrightnessLevels()
-                } else {
-                    denyScreenBrightness()
-                }
-            }
-        }
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -276,7 +272,7 @@ class SettingsFragment : BaseSettingsFragment() {
             dashboardPreference?.summary = configuration.appLaunchUrl
         }
 
-        val code = configuration.settingsCode.toString()
+        val code = configuration.settingsCode
         if (code.isNotEmpty()) {
             codePreference.summary = toStars(code)
         }
@@ -1018,7 +1014,7 @@ class SettingsFragment : BaseSettingsFragment() {
     @RequiresApi(Build.VERSION_CODES.M)
     private fun launchWriteSettings() {
         val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${requireActivity().applicationContext.packageName}"))
-        startActivityForResult(intent, 200)
+        writeSettingsPermission.launch(intent)
     }
 
     private fun showCodeDialog() {
@@ -1075,9 +1071,12 @@ class SettingsFragment : BaseSettingsFragment() {
     }
 
     private fun resetHomeApp() {
-        val pm: PackageManager = requireActivity().packageManager
-        pm.clearPackagePreferredActivities(requireActivity().packageName)
-        requireActivity().recreate()
+        try {
+            startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+        } catch (e: ActivityNotFoundException) {
+            Timber.e(e, "Could not open the home app settings")
+            Toast.makeText(requireContext(), R.string.toast_home_settings_missing, Toast.LENGTH_LONG).show()
+        }
     }
     
     private fun clearBrowserCache() {

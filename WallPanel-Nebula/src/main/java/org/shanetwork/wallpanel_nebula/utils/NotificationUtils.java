@@ -115,7 +115,7 @@ public class NotificationUtils extends ContextWrapper {
 
     public NotificationCompat.Builder getAndroidNotification(String title, String body) {
         final int color = ContextCompat.getColor(getApplicationContext(), R.color.colorPrimary);
-        return new NotificationCompat.Builder(getApplicationContext())
+        return new NotificationCompat.Builder(getApplicationContext(), ANDROID_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_name)
                 .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
                 .setContentTitle(title)

@@ -21,6 +21,7 @@ import android.content.Context
 import android.content.Context.WIFI_SERVICE
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
@@ -28,18 +29,15 @@ import androidx.preference.SwitchPreference
 import androidx.preference.EditTextPreference
 import androidx.preference.Preference
 import android.text.InputType
-import android.text.format.Formatter
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
-import androidx.core.app.ActivityCompat
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import androidx.navigation.Navigation
 import org.shanetwork.wallpanel_nebula.R
 import org.shanetwork.wallpanel_nebula.ui.activities.SettingsActivity
 import dagger.android.support.AndroidSupportInjection
+import java.net.Inet4Address
+import java.net.InetAddress
 
 
 class HttpSettingsFragment : BaseSettingsFragment() {
@@ -50,43 +48,20 @@ class HttpSettingsFragment : BaseSettingsFragment() {
     private var httpMjpegStreamsPreference: EditTextPreference? = null
     private var httpPortPreference: EditTextPreference? = null
 
+    private val shellPermissionRequest = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        if (permissions.isNotEmpty() && permissions.values.all { it }) {
+            Toast.makeText(requireContext(), R.string.toast_shell_permission_granted, Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(requireContext(), R.string.toast_shell_permission_denied, Toast.LENGTH_LONG).show()
+        }
+    }
+
 
     override fun onAttach(context: Context) {
         AndroidSupportInjection.inject(this)
         super.onAttach(context)
-        setHasOptionsMenu(true)
-    }
-
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
-        super.onActivityCreated(savedInstanceState)
-
-        if (activity is SettingsActivity) {
-            val actionBar = (activity as SettingsActivity).supportActionBar
-            with(actionBar) {
-                this?.setDisplayHomeAsUpEnabled(true)
-                this?.setDisplayShowHomeEnabled(true)
-                this?.title = (getString(R.string.title_http_settings))
-            }
-        }
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        super.onCreateOptionsMenu(menu, inflater)
-        inflater.inflate(R.menu.menu_help, menu)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            android.R.id.home -> {
-                view?.let { Navigation.findNavController(it).navigate(R.id.settings_action) }
-                return true
-            }
-            R.id.action_help -> {
-                showSupport()
-                return true
-            }
-        }
-        return super.onOptionsItemSelected(item)
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -96,6 +71,14 @@ class HttpSettingsFragment : BaseSettingsFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 
         super.onViewCreated(view, savedInstanceState)
+        configureSettingsToolbar(R.string.title_http_settings, R.id.settings_action, R.menu.menu_help) {
+            if (it.itemId == R.id.action_help) {
+                showSupport()
+                true
+            } else {
+                false
+            }
+        }
 
         httpRestPreference = findPreference<SwitchPreference>(getString(R.string.key_setting_http_restenabled)) as SwitchPreference
         httpShellPreference = findPreference<SwitchPreference>(getString(R.string.key_setting_http_shellenabled)) as SwitchPreference
@@ -131,13 +114,47 @@ class HttpSettingsFragment : BaseSettingsFragment() {
         findPreference<Preference>(getString(R.string.key_setting_http_token))?.setSummary(
             if (tokenSet) R.string.pref_http_token_summary_on else R.string.pref_http_token_summary_off
         )
-        val wm = requireActivity().applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
-        val ip = Formatter.formatIpAddress(wm.connectionInfo.ipAddress)
+        val ip = localIpAddress()
         val description = findPreference<Preference>(getString(R.string.key_setting_directions)) as Preference
         description.summary = getString(
             if (tokenSet) R.string.pref_mjpeg_streaming_description_token else R.string.pref_mjpeg_streaming_description,
             ip, configuration.httpPort.toString()
         )
+    }
+
+    private fun localIpAddress(): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val connectivityManager = requireContext()
+                .getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                ?: return "0.0.0.0"
+            val network = connectivityManager.activeNetwork ?: return "0.0.0.0"
+            val address = connectivityManager.getLinkProperties(network)
+                ?.linkAddresses
+                ?.asSequence()
+                ?.map { it.address }
+                ?.filterIsInstance<Inet4Address>()
+                ?.firstOrNull { !it.isLoopbackAddress && !it.isLinkLocalAddress }
+                ?.hostAddress
+            return address ?: "0.0.0.0"
+        }
+        return legacyLocalIpAddress()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun legacyLocalIpAddress(): String {
+        val ipAddress = (requireContext().applicationContext.getSystemService(WIFI_SERVICE) as WifiManager)
+            .connectionInfo.ipAddress
+        if (ipAddress == 0) {
+            return "0.0.0.0"
+        }
+        return InetAddress.getByAddress(
+            byteArrayOf(
+                (ipAddress and 0xff).toByte(),
+                (ipAddress shr 8 and 0xff).toByte(),
+                (ipAddress shr 16 and 0xff).toByte(),
+                (ipAddress shr 24 and 0xff).toByte()
+            )
+        ).hostAddress ?: "0.0.0.0"
     }
 
     /**
@@ -151,26 +168,12 @@ class HttpSettingsFragment : BaseSettingsFragment() {
             if (PackageManager.PERMISSION_DENIED == ContextCompat.checkSelfPermission(requireActivity(), Manifest.permission.WRITE_EXTERNAL_STORAGE)
                     || PackageManager.PERMISSION_DENIED == ContextCompat.checkSelfPermission(requireActivity(), Manifest.permission.READ_EXTERNAL_STORAGE)) {
                 configuration.shellPermissionsShown = true
-                ActivityCompat.requestPermissions(requireActivity(),
-                        arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE),
-                        PERMISSIONS_REQUEST_SHELL)
+                shellPermissionRequest.launch(
+                    arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE)
+                )
             }
         } else {
             configuration.shellPermissionsShown = true
-        }
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
-        when (requestCode) {
-            PERMISSIONS_REQUEST_SHELL -> {
-                // If request is cancelled, the result arrays are empty.
-                if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
-                    Toast.makeText(requireContext(), R.string.toast_shell_permission_granted, Toast.LENGTH_LONG).show()
-                } else {
-                    // Shell commands stay enabled, only commands touching shared storage are limited.
-                    Toast.makeText(requireContext(), R.string.toast_shell_permission_denied, Toast.LENGTH_LONG).show()
-                }
-            }
         }
     }
 
@@ -187,7 +190,4 @@ class HttpSettingsFragment : BaseSettingsFragment() {
         }
     }
 
-    companion object {
-        const val PERMISSIONS_REQUEST_SHELL = 210
-    }
 }

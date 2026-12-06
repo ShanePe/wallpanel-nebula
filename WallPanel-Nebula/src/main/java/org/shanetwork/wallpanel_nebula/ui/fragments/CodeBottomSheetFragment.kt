@@ -26,8 +26,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
-import androidx.annotation.NonNull
-import androidx.annotation.Nullable
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -134,8 +132,7 @@ class CodeBottomSheetFragment : BottomSheetDialogFragment() {
         })
     }
 
-    @Nullable
-    override fun onCreateView(@NonNull inflater: LayoutInflater, @Nullable container: ViewGroup?, @Nullable savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         binding = FragmentCodeBottomSheetBinding.inflate(
             inflater,
             container,
@@ -191,8 +188,7 @@ class CodeBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun showFilledPins(pinsShown: Int) {
-        if (binding.pinCode1 != null && binding.pinCode2 != null && binding.pinCode3 != null && binding.pinCode4 != null) {
-            when (pinsShown) {
+        when (pinsShown) {
                 1 -> {
                     binding.pinCode1.setImageResource(R.drawable.ic_radio_button_checked_black)
                     binding.pinCode2.setImageResource(R.drawable.ic_radio_button_unchecked_black)
@@ -222,7 +218,6 @@ class CodeBottomSheetFragment : BottomSheetDialogFragment() {
                     binding.pinCode2.setImageResource(R.drawable.ic_radio_button_unchecked_black)
                     binding.pinCode3.setImageResource(R.drawable.ic_radio_button_unchecked_black)
                     binding.pinCode4.setImageResource(R.drawable.ic_radio_button_unchecked_black)
-                }
             }
         }
     }

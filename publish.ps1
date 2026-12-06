@@ -29,6 +29,45 @@ if (-not (Test-Path -LiteralPath $keystoreFile -PathType Leaf)) {
 
 $env:KEYSTORE_FILE = (Resolve-Path -LiteralPath $keystoreFile).Path
 
+if ([string]::IsNullOrWhiteSpace($env:KEYSTORE_PASSWORD)) {
+    throw "KEYSTORE_PASSWORD is not set. Set it in the current PowerShell session or Android Studio run configuration."
+}
+
+$keyAlias = $env:KEY_ALIAS
+if ([string]::IsNullOrWhiteSpace($keyAlias)) {
+    $keyAlias = "wallpanel"
+}
+
+$keytoolCommand = Get-Command keytool.exe -ErrorAction SilentlyContinue
+$keytoolPath = $null
+if ($keytoolCommand) {
+    $keytoolPath = $keytoolCommand.Source
+} elseif (-not [string]::IsNullOrWhiteSpace($env:JAVA_HOME)) {
+    $candidate = Join-Path $env:JAVA_HOME "bin\keytool.exe"
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+        $keytoolPath = $candidate
+    }
+}
+
+if ([string]::IsNullOrWhiteSpace($keytoolPath)) {
+    $javaCommand = Get-Command java.exe -ErrorAction SilentlyContinue
+    if ($javaCommand) {
+        $candidate = Join-Path (Split-Path -Parent $javaCommand.Source) "keytool.exe"
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            $keytoolPath = $candidate
+        }
+    }
+}
+
+if ([string]::IsNullOrWhiteSpace($keytoolPath)) {
+    throw "Could not find keytool.exe. Ensure the JDK used by Gradle is available on PATH or through JAVA_HOME."
+}
+
+& $keytoolPath -list -keystore $env:KEYSTORE_FILE -alias $keyAlias -storepass:env KEYSTORE_PASSWORD
+if ($LASTEXITCODE -ne 0) {
+    throw "Keystore validation failed. Check KEYSTORE_PASSWORD, KEY_ALIAS, and the selected keystore. No build number was changed."
+}
+
 Write-Host "Running JVM unit tests..." -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot "gradlew.bat") :WallPanel-Nebula:testDevDebugUnitTest
 
@@ -69,8 +108,13 @@ Write-Host "Building release APK..." -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot "gradlew.bat") :WallPanel-Nebula:assembleProdRelease
 
 if ($LASTEXITCODE -ne 0) {
-    Write-Error "Release build failed. The build number was updated to $newBuild."
-    exit 1
+    $releaseExitCode = $LASTEXITCODE
+    $currentContent = Get-Content $gradleFile -Raw
+    if ($currentContent -ceq $newContent) {
+        [System.IO.File]::WriteAllText($gradleFile, $content, $utf8NoBom)
+        throw "Release build failed (exit code $releaseExitCode). Restored the build number to $oldBuild."
+    }
+    throw "Release build failed (exit code $releaseExitCode), and build.gradle changed during the build. The file was left untouched."
 }
 
 $releaseApkDir = Join-Path $moduleDir "build/outputs/apk/prod/release"
@@ -96,11 +140,21 @@ Write-Host "SUCCESS! Release APK published to: $destPath" -ForegroundColor Green
 $baseUrl = "http://tablet-control-api.home.lan/"
 Write-Host "Uploading APK to $baseUrl..." -ForegroundColor Cyan
 try {
-    Invoke-RestMethod `
-        -Uri "$($baseUrl.TrimEnd('/'))/api/apks" `
-        -Method Post `
-        -Form @{ file = Get-Item -LiteralPath $destPath }
+    Add-Type -AssemblyName System.Net.Http
+    $httpClient = New-Object -TypeName System.Net.Http.HttpClient
+    $multipartContent = New-Object -TypeName System.Net.Http.MultipartFormDataContent
+    $fileStream = [System.IO.File]::OpenRead($destPath)
+    $fileContent = New-Object -TypeName System.Net.Http.StreamContent -ArgumentList $fileStream
+    $fileContent.Headers.ContentType = New-Object -TypeName System.Net.Http.Headers.MediaTypeHeaderValue -ArgumentList "application/vnd.android.package-archive"
+    $multipartContent.Add($fileContent, "file", [System.IO.Path]::GetFileName($destPath))
+    $response = $httpClient.PostAsync("$($baseUrl.TrimEnd('/'))/api/apks", $multipartContent).GetAwaiter().GetResult()
+    $response.EnsureSuccessStatusCode()
     Write-Host "APK successfully uploaded to tablet control API!" -ForegroundColor Green
 } catch {
     Write-Warning "Failed to upload APK to tablet control API: $_"
+} finally {
+    if ($response) { $response.Dispose() }
+    if ($multipartContent) { $multipartContent.Dispose() }
+    if ($fileStream) { $fileStream.Dispose() }
+    if ($httpClient) { $httpClient.Dispose() }
 }

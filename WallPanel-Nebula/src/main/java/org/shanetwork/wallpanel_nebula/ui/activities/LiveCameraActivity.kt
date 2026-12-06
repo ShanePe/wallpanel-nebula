@@ -17,8 +17,8 @@
 package org.shanetwork.wallpanel_nebula.ui.activities
 
 import android.Manifest
+import androidx.activity.OnBackPressedCallback
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProviders
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -83,7 +83,13 @@ class LiveCameraActivity : DaggerAppCompatActivity() {
         if(configuration.hardwareAccelerated && Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1) {
             window.setFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
         }
-        viewModel = ViewModelProviders.of(this, viewModelFactory).get(DetectionViewModel::class.java)
+        viewModel = ViewModelProvider(this, viewModelFactory)[DetectionViewModel::class.java]
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                toast?.cancel()
+                finish()
+            }
+        })
 
         // Check for the camera permission before accessing the camera.
         val rc = ActivityCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
@@ -97,17 +103,10 @@ class LiveCameraActivity : DaggerAppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         val id = item.itemId
         if (id == android.R.id.home) {
-            onBackPressed()
+            onBackPressedDispatcher.onBackPressed()
             return true
         }
         return super.onOptionsItemSelected(item)
-    }
-
-    override fun onBackPressed() {
-        super.onBackPressed()
-        if(toast != null) {
-            toast!!.cancel()
-        }
     }
 
     public override fun onStart() {
@@ -179,7 +178,7 @@ class LiveCameraActivity : DaggerAppCompatActivity() {
 
     private fun startUpdatePicture() {
         updateHandler = Handler(Looper.getMainLooper())
-        updateHandler!!.postDelayed(updatePicture, interval.toLong())
+        updateHandler!!.postDelayed(updatePicture, interval)
     }
 
     private fun stopUpdatePicture() {

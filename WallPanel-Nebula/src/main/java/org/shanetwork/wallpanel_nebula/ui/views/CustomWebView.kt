@@ -3,9 +3,7 @@ package org.shanetwork.wallpanel_nebula.ui.views
 import android.annotation.SuppressLint
 import kotlin.jvm.JvmOverloads
 import timber.log.Timber
-import android.annotation.TargetApi
 import android.content.Context
-import android.os.Build
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.content.res.Resources.NotFoundException
@@ -17,18 +15,11 @@ import android.webkit.*
 class CustomWebView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
-    privateBrowsing: Boolean = false
-) : WebView(context, attrs, defStyleAttr, privateBrowsing) {
+    defStyleAttr: Int = 0
+) : WebView(context, attrs, defStyleAttr) {
 
-
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
-    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int, defStyleRes: Int) : this(
-        context,
-        attrs,
-        defStyleAttr,
-        false
-    )
+    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int, @Suppress("UNUSED_PARAMETER") defStyleRes: Int) :
+        this(context, attrs, defStyleAttr)
 
     private var requestDisallow = false
     private val androidInterface: Any = object : Any() {
@@ -48,26 +39,23 @@ class CustomWebView @JvmOverloads constructor(
 
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
-        settings.databaseEnabled = true
-        settings.saveFormData = true
         settings.javaScriptCanOpenWindowsAutomatically = true
         settings.cacheMode = WebSettings.LOAD_DEFAULT
         settings.allowFileAccess = true
-        settings.allowFileAccessFromFileURLs = true
+        enableLegacyFilePageAccess(settings)
         settings.allowContentAccess = true
         settings.setSupportZoom(true)
         settings.loadWithOverviewMode = true
         settings.useWideViewPort = true
-        settings.pluginState = WebSettings.PluginState.ON
-        settings.setRenderPriority(WebSettings.RenderPriority.HIGH)
         settings.mediaPlaybackRequiresUserGesture = false
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-        }
+        settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
     }
 
-
+    @Suppress("DEPRECATION")
+    private fun enableLegacyFilePageAccess(settings: WebSettings) {
+        settings.allowFileAccessFromFileURLs = true
+    }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {

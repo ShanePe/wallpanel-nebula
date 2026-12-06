@@ -86,7 +86,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_marginLeft="8dp"
-                    android:tint="@color/gray"
+                    app:tint="@color/gray"
                     android:src="@drawable/ic_email_black"/>
 
             <TextView
@@ -113,7 +113,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                 android:layout_marginLeft="8dp"
-                    android:tint="@color/gray"
+                    app:tint="@color/gray"
                     android:src="@drawable/ic_star_black"/>
 
             <TextView
@@ -140,7 +140,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_marginLeft="8dp"
-                android:tint="@color/gray"
+                app:tint="@color/gray"
                 android:src="@drawable/ic_help_black"/>
 
             <TextView
@@ -169,7 +169,7 @@
                 android:layout_height="24dp"
                 android:layout_marginLeft="8dp"
                 android:src="@drawable/ic_file_edit"
-                android:tint="@color/gray" />
+                app:tint="@color/gray" />
 
             <TextView
                 style="@style/TextAppearance.AppCompat.Body1"
@@ -194,7 +194,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                 android:layout_marginLeft="8dp"
-                    android:tint="@color/gray"
+                    app:tint="@color/gray"
                     android:src="@drawable/ic_github_blk"/>
 
             <TextView

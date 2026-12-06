@@ -25,7 +25,9 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.net.ConnectivityManager
 import android.net.wifi.WifiManager
+import android.net.wifi.WifiInfo
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
@@ -863,13 +865,24 @@ constructor(private val context: Context){
      */
     private fun readWifiRssi(): Int? {
         return try {
-            val rssi = wifiManager()?.connectionInfo?.rssi ?: return null
+            val wifiInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                connectivityManager?.activeNetwork?.let { network ->
+                    connectivityManager.getNetworkCapabilities(network)?.transportInfo as? WifiInfo
+                }
+            } else {
+                legacyWifiInfo()
+            }
+            val rssi = wifiInfo?.rssi ?: return null
             if (rssi in (UNKNOWN_RSSI + 1)..-1) rssi else null
         } catch (e: Exception) {
             Timber.e(e, "Error reading the Wi-Fi signal strength")
             null
         }
     }
+
+    @Suppress("DEPRECATION")
+    private fun legacyWifiInfo(): WifiInfo? = wifiManager()?.connectionInfo
 
     /**
      * Linear over the range Android's own signal bars use. WifiManager can do this, but

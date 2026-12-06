@@ -17,13 +17,14 @@
 package org.shanetwork.wallpanel_nebula.utils
 
 import android.content.Context
-import android.hardware.Camera
+import android.graphics.SurfaceTexture
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import org.shanetwork.wallpanel_nebula.R
+import timber.log.Timber
 import java.util.ArrayList
+import kotlin.math.abs
 
-/**
- * Created by Michael Ritchie on 7/9/18.
- */
 class CameraUtils {
 
     companion object {
@@ -31,48 +32,85 @@ class CameraUtils {
         open class CameraList {
             var cameraId: Int = 0
             var description: String = ""
-            var width:Int = 640
-            var height:Int = 480
-            var orientation:Int = 0
+            var width: Int = 640
+            var height: Int = 480
+            var orientation: Int = 0
         }
 
-        @Throws(RuntimeException::class)
         fun getCameraList(context: Context): ArrayList<CameraList> {
-            val cameraList: ArrayList<CameraList> = ArrayList()
-            for (i in 0 until Camera.getNumberOfCameras()) {
-                var description: String
-                val c = Camera.open(i)
-                val p = c.parameters
-                val previewSize = p.previewSize
-                val width = previewSize.width
-                val height = previewSize.height
-                val info = Camera.CameraInfo()
-                Camera.getCameraInfo(i, info)
-                val patternString = context.getString(R.string.text_camera_pattern)
-                val facing =
-                        if (info.facing == Camera.CameraInfo.CAMERA_FACING_FRONT)
+            val cameraManager = cameraManager(context)
+            val cameras = ArrayList<CameraList>()
+            try {
+                cameraManager.cameraIdList.forEachIndexed { index, cameraId ->
+                    try {
+                        val characteristics = cameraManager.getCameraCharacteristics(cameraId)
+                        val lensFacing = characteristics.get(CameraCharacteristics.LENS_FACING)
+                        val orientation = characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 0
+                        val previewSize = characteristics
+                            .get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+                            ?.getOutputSizes(SurfaceTexture::class.java)
+                            ?.minByOrNull {
+                                abs(it.width.toLong() * it.height - DEFAULT_PREVIEW_AREA)
+                            }
+                        val width = previewSize?.width ?: 640
+                        val height = previewSize?.height ?: 480
+                        val facing = if (lensFacing == CameraCharacteristics.LENS_FACING_FRONT) {
                             context.getString(R.string.text_front)
-                        else
+                        } else {
                             context.getString(R.string.text_back)
-                description = java.text.MessageFormat.format(
-                        patternString,
-                        i,
-                        facing,
-                        info.orientation,
-                        width,
-                        height)
-                c.stopPreview()
-                c.release()
-
-                val cameraListItem = CameraList()
-                cameraListItem.description = description
-                cameraListItem.cameraId = i
-                cameraListItem.width = width
-                cameraListItem.height = height
-                cameraListItem.orientation = info.orientation
-                cameraList.add(cameraListItem)
+                        }
+                        cameras.add(CameraList().apply {
+                            this.cameraId = index
+                            description = java.text.MessageFormat.format(
+                                context.getString(R.string.text_camera_pattern),
+                                index,
+                                facing,
+                                orientation,
+                                width,
+                                height
+                            )
+                            this.width = width
+                            this.height = height
+                            this.orientation = orientation
+                        })
+                    } catch (e: Exception) {
+                        Timber.e(e, "Could not inspect camera $index")
+                        cameras.add(CameraList().apply {
+                            this.cameraId = index
+                            description = java.text.MessageFormat.format("{0}: Error", index)
+                        })
+                    }
+                }
+            } catch (e: Exception) {
+                throw IllegalStateException("Could not inspect the available cameras", e)
             }
-            return cameraList
+            return cameras
         }
+
+        fun getCameraOrientation(context: Context, cameraFacing: Int): Int {
+            val cameraManager = cameraManager(context)
+            return try {
+                val targetFacing = if (cameraFacing == 1) {
+                    CameraCharacteristics.LENS_FACING_FRONT
+                } else {
+                    CameraCharacteristics.LENS_FACING_BACK
+                }
+                val cameraId = cameraManager.cameraIdList.firstOrNull { id ->
+                    cameraManager.getCameraCharacteristics(id)
+                        .get(CameraCharacteristics.LENS_FACING) == targetFacing
+                } ?: throw IllegalStateException("No camera is available for facing $cameraFacing")
+                cameraManager.getCameraCharacteristics(cameraId)
+                    .get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 0
+            } catch (e: Exception) {
+                throw IllegalStateException("Could not inspect the selected camera", e)
+            }
+        }
+
+        private fun cameraManager(context: Context): CameraManager {
+            return context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager
+                ?: throw IllegalStateException("Camera service is unavailable")
+        }
+
+        private const val DEFAULT_PREVIEW_AREA = 640L * 480L
     }
 }

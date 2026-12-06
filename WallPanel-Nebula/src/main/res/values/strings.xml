@@ -267,6 +267,7 @@
     <string name="dialog_message_ssl_generic">SSL certificate error.</string>
     <string name="dialog_message_invalid_intent">Invalid Intent URI received</string>
     <string name="toast_no_app_for_link">No app on this device can open that link</string>
+    <string name="toast_home_settings_missing">This device has no settings screen for choosing the home app</string>
     <string name="toast_geckoview_failed">GeckoView failed to start, using WebView</string>
     <string name="title_setting_overlay_permission">Reopen After a Restart</string>
     <string name="pref_overlay_permission_granted">Allowed. The dashboard comes back by itself after a crash or a restart.</string>

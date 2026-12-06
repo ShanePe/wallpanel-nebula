@@ -19,11 +19,14 @@ package org.shanetwork.wallpanel_nebula.di;
 import org.shanetwork.wallpanel_nebula.network.WallPanelService;
 
 import dagger.Subcomponent;
+import dagger.BindsInstance;
 import dagger.android.AndroidInjector;
 
 @Subcomponent(modules = {})
 public interface ServiceSubcomponent extends AndroidInjector<WallPanelService> {
-    @Subcomponent.Builder
-    abstract class Builder extends AndroidInjector.Builder<WallPanelService> {
+    @Subcomponent.Factory
+    interface Factory extends AndroidInjector.Factory<WallPanelService> {
+        @Override
+        ServiceSubcomponent create(@BindsInstance WallPanelService instance);
     }
 }

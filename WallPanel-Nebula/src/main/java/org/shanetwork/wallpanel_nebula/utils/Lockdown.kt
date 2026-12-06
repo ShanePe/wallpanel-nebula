@@ -160,7 +160,7 @@ object Lockdown {
     }
 
     fun reboot(context: Context): Boolean {
-        if (!canReboot(context)) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !isDeviceOwner(context)) {
             Timber.w("Not rebooting: WallPanel is not the device owner, or Android is older than 7.0")
             return false
         }

@@ -21,6 +21,7 @@ import org.shanetwork.wallpanel_nebula.WallPanel;
 import javax.inject.Singleton;
 
 import dagger.Component;
+import dagger.BindsInstance;
 import dagger.android.AndroidInjector;
 import dagger.android.support.AndroidSupportInjectionModule;
 
@@ -35,7 +36,9 @@ import dagger.android.support.AndroidSupportInjectionModule;
 
 @ApplicationScope
 public interface ApplicationComponent extends AndroidInjector<WallPanel> {
-    @Component.Builder
-    abstract class Builder extends AndroidInjector.Builder<WallPanel>{
+    @Component.Factory
+    interface Factory extends AndroidInjector.Factory<WallPanel> {
+        @Override
+        ApplicationComponent create(@BindsInstance WallPanel instance);
     }
 }

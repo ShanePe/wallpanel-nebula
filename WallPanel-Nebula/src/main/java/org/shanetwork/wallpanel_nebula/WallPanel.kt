@@ -46,7 +46,7 @@ class WallPanel : DaggerApplication() {
 
 
     override fun applicationInjector(): AndroidInjector<out DaggerApplication> {
-        return DaggerApplicationComponent.builder().create(this)
+        return DaggerApplicationComponent.factory().create(this)
     }
 
     override fun onCreate() {

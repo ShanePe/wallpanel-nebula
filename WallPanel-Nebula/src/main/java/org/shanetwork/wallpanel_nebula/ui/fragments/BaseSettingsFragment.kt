@@ -21,7 +21,13 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
+import androidx.core.view.MenuProvider
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.Navigation
 import androidx.preference.SwitchPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
@@ -49,6 +55,33 @@ open class BaseSettingsFragment : PreferenceFragmentCompat(), SharedPreferences.
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+    }
+
+    protected fun configureSettingsToolbar(
+        titleRes: Int,
+        homeDestination: Int,
+        menuRes: Int? = null,
+        onOtherMenuItemSelected: ((MenuItem) -> Boolean)? = null
+    ) {
+        (activity as? SettingsActivity)?.supportActionBar?.apply {
+            setDisplayHomeAsUpEnabled(true)
+            setDisplayShowHomeEnabled(true)
+            title = getString(titleRes)
+        }
+
+        requireActivity().addMenuProvider(object : MenuProvider {
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                menuRes?.let { menuInflater.inflate(it, menu) }
+            }
+
+            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                if (menuItem.itemId == android.R.id.home) {
+                    view?.let { Navigation.findNavController(it).navigate(homeDestination) }
+                    return true
+                }
+                return onOtherMenuItemSelected?.invoke(menuItem) ?: false
+            }
+        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {

@@ -44,6 +44,9 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.LifecycleObserver
 import org.shanetwork.wallpanel_nebula.databinding.ActivityBrowserBinding
 import org.shanetwork.wallpanel_nebula.network.ConnectionLiveData
@@ -902,31 +905,16 @@ class BrowserActivityNative : BaseBrowserActivity(), LifecycleObserver, WebClien
             }
             webSettings?.javaScriptEnabled = true
             webSettings?.domStorageEnabled = true
-            
-            @Suppress("DEPRECATION")
-            webSettings?.databaseEnabled = true
-            @Suppress("DEPRECATION")
-            webSettings?.saveFormData = true
-            
             webSettings?.javaScriptCanOpenWindowsAutomatically = true
             
             // Enable caching for better performance
             webSettings?.cacheMode = WebSettings.LOAD_DEFAULT
             
             webSettings?.allowFileAccess = true
-            
-            @Suppress("DEPRECATION")
-            webSettings?.allowFileAccessFromFileURLs = true
-            
             webSettings?.allowContentAccess = true
             webSettings?.setSupportZoom(true)
             webSettings?.loadWithOverviewMode = true
             webSettings?.useWideViewPort = true
-            
-            @Suppress("DEPRECATION")
-            webSettings?.pluginState = WebSettings.PluginState.ON
-            @Suppress("DEPRECATION")
-            webSettings?.setRenderPriority(WebSettings.RenderPriority.HIGH)
             
             webSettings?.mediaPlaybackRequiresUserGesture = false
 
@@ -936,9 +924,7 @@ class BrowserActivityNative : BaseBrowserActivity(), LifecycleObserver, WebClien
 
             applyThirdPartyCookies()
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                webSettings?.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-            }
+            webSettings?.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             
             // Apply dark mode for WebView
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -1221,13 +1207,11 @@ class BrowserActivityNative : BaseBrowserActivity(), LifecycleObserver, WebClien
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && pageFullScreen) {
-            @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                    or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                    or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                    or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                    or View.SYSTEM_UI_FLAG_FULLSCREEN
-                    or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            val controller = WindowCompat.getInsetsController(window, window.decorView)
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
         }
     }
 
@@ -1435,11 +1419,19 @@ class BrowserActivityNative : BaseBrowserActivity(), LifecycleObserver, WebClien
 
     override fun canShowScreenSaver(): Boolean = bootGate == null
 
-    @Suppress("DEPRECATION")
     private fun isNetworkConnected(): Boolean {
         val connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        return connectivityManager?.activeNetworkInfo?.isConnected == true
+            ?: return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val network = connectivityManager.activeNetwork ?: return false
+            return connectivityManager.getNetworkCapabilities(network) != null
+        }
+        return isLegacyNetworkConnected(connectivityManager)
     }
+
+    @Suppress("DEPRECATION")
+    private fun isLegacyNetworkConnected(connectivityManager: ConnectivityManager): Boolean =
+        connectivityManager.activeNetworkInfo?.isConnected == true
 
     // Whichever timer was running is replaced, so the pages keep to one rotation
     private fun startPlaylist() {

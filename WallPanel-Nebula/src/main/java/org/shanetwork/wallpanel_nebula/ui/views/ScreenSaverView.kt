@@ -371,14 +371,19 @@ class ScreenSaverView : RelativeLayout {
             false
         }
         binding.screenSaverWebView.webViewClient = object : WebViewClient() {
-            //If you will not use this method url links are open in new browser not in webview
-            override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
-                view.loadUrl(url)
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                view.loadUrl(request.url.toString())
                 return true
             }
 
+            @Deprecated("Use the WebResourceRequest callback on Android 6.0 and newer.")
             override fun onReceivedError(view: WebView, errorCode: Int, description: String, failingUrl: String) {
-                Toast.makeText(context, description, Toast.LENGTH_SHORT).show()
+                showWebError(description)
+            }
+
+            @RequiresApi(Build.VERSION_CODES.M)
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                showWebError(error.description)
             }
 
             @RequiresApi(Build.VERSION_CODES.O)
@@ -423,7 +428,6 @@ class ScreenSaverView : RelativeLayout {
         val webSettings = binding.screenSaverWebView.settings
         webSettings.javaScriptEnabled = true
         webSettings.domStorageEnabled = true
-        webSettings.databaseEnabled = true
         webSettings.cacheMode = WebSettings.LOAD_DEFAULT
         webSettings.javaScriptCanOpenWindowsAutomatically = true
         if (!TextUtils.isEmpty(userAgent)) {
@@ -433,6 +437,10 @@ class ScreenSaverView : RelativeLayout {
             webSettings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(binding.screenSaverWebView, thirdPartyCookies)
+    }
+
+    private fun showWebError(description: CharSequence?) {
+        Toast.makeText(context, description, Toast.LENGTH_SHORT).show()
     }
 
     // Cookies stay: the cookie store is the dashboard's as well

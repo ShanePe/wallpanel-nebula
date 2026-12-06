@@ -59,7 +59,7 @@ class MQTT3Service(
 
     override fun reconfigure(
         context: Context,
-        newOptions: MQTTOptions,
+        options: MQTTOptions,
         listener: IMqttManagerListener
     ) {
         try {
@@ -69,7 +69,7 @@ class MQTT3Service(
         }
         this.listener = listener
         this.context = context
-        initialize(newOptions)
+        initialize(options)
     }
 
     // The base topic this connection was made with, kept so the teardown can reach it
@@ -83,6 +83,7 @@ class MQTT3Service(
         get() = mReady.get() && mqtt3AsyncClient?.state?.isConnected == true
 
     @Throws(Mqtt3MessageException::class)
+    @SuppressLint("NewApi")
     override fun close() {
         mqtt3AsyncClient?.let { client ->
 
@@ -271,6 +272,7 @@ class MQTT3Service(
     }
 
     //@TargetApi(Build.VERSION_CODES.N)
+    @SuppressLint("NewApi")
     private fun subscribeToTopics(topicFilters: Array<String>?) {
         topicFilters?.let { filters ->
             mqtt3AsyncClient?.let { client ->

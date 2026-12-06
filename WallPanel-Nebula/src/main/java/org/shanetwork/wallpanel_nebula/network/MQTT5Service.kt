@@ -42,7 +42,7 @@ class MQTT5Service(
 
     override fun reconfigure(
         context: Context,
-        newOptions: MQTTOptions,
+        options: MQTTOptions,
         listener: IMqttManagerListener
     ) {
         try {
@@ -52,7 +52,7 @@ class MQTT5Service(
         }
         this.listener = listener
         this.context = context
-        initialize(newOptions)
+        initialize(options)
     }
 
     // The base topic this connection was made with, kept so the teardown can reach it
@@ -66,6 +66,7 @@ class MQTT5Service(
         get() = mReady.get() && mqtt5AsyncClient?.state?.isConnected == true
 
     @Throws(Mqtt5MessageException::class)
+    @SuppressLint("NewApi")
     override fun close() {
         mqtt5AsyncClient?.let { client ->
 
@@ -260,6 +261,7 @@ class MQTT5Service(
     }
 
     //@TargetApi(Build.VERSION_CODES.N)
+    @SuppressLint("NewApi")
     private fun subscribeToTopics(topicFilters: Array<String>?) {
         topicFilters?.let { filters ->
             mqtt5AsyncClient?.let { client ->

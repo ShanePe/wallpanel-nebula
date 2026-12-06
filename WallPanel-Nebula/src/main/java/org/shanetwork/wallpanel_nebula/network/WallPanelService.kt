@@ -171,6 +171,7 @@ class WallPanelService : LifecycleService(), MQTTModule.MQTTListener {
     private var cpuWakeLock: PowerManager.WakeLock? = null
     private var screenWakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
+    @Suppress("DEPRECATION")
     private var keyguardLock: KeyguardManager.KeyguardLock? = null
     private var audioPlayer: MediaPlayer? = null
     private var audioPlayerBusy: Boolean = false
@@ -296,24 +297,12 @@ class WallPanelService : LifecycleService(), MQTTModule.MQTTListener {
 
         // Screen wake lock - temporarily wakes screen for commands
         // Only held during explicit wake requests
-        screenWakeLock = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.KITKAT) {
-            pm.newWakeLock(PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "wallPanel:screenWakeLock")
-        } else {
-            pm.newWakeLock(PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE, "wallPanel:screenWakeLock")
-        }
+        screenWakeLock = createScreenWakeLock(pm)
 
         // wifi lock
         val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        wifiLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL, "wallPanel:wifiLock")
-
-        // Some Amazon devices are not seeing this permission so we are trying to check
-        val permission = "android.permission.DISABLE_KEYGUARD"
-        val checkSelfPermission = ContextCompat.checkSelfPermission(this@WallPanelService, permission)
-        if (checkSelfPermission == PackageManager.PERMISSION_GRANTED) {
-            val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-            keyguardLock = keyguardManager.newKeyguardLock("ALARM_KEYBOARD_LOCK_TAG")
-            keyguardLock!!.disableKeyguard()
-        }
+        wifiLock = createWifiLock(wifiManager)
+        disableKeyguardIfPermitted()
 
         this.appLaunchUrl = configuration.appLaunchUrl
 
@@ -519,20 +508,61 @@ class WallPanelService : LifecycleService(), MQTTModule.MQTTListener {
     }
 
     private val isScreenOn: Boolean
-        get() {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT_WATCH){
-                val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-                return powerManager.isScreenOn
-            }
-            else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH){
-                val displayManager = getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
-                for (display in displayManager.displays){
-                    return display.state != Display.STATE_OFF
-                }
-                return false
-            }
-            return false
+        get() = (getSystemService(Context.DISPLAY_SERVICE) as DisplayManager)
+            .getDisplay(Display.DEFAULT_DISPLAY)
+            ?.state
+            ?.let { it != Display.STATE_OFF }
+            ?: false
+
+    @Suppress("DEPRECATION")
+    private fun createScreenWakeLock(powerManager: PowerManager): PowerManager.WakeLock {
+        var flags = PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.KITKAT) {
+            flags = flags or PowerManager.ON_AFTER_RELEASE
         }
+        return powerManager.newWakeLock(flags, "wallPanel:screenWakeLock")
+    }
+
+    private fun createWifiLock(wifiManager: WifiManager): WifiManager.WifiLock {
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+        } else {
+            legacyWifiLockMode()
+        }
+        return wifiManager.createWifiLock(mode, "wallPanel:wifiLock")
+    }
+
+    @Suppress("DEPRECATION")
+    private fun legacyWifiLockMode(): Int = WifiManager.WIFI_MODE_FULL
+
+    @Suppress("DEPRECATION")
+    private fun disableKeyguardIfPermitted() {
+        val permission = "android.permission.DISABLE_KEYGUARD"
+        if (ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED) {
+            return
+        }
+        val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        keyguardLock = keyguardManager.newKeyguardLock("ALARM_KEYBOARD_LOCK_TAG")
+        disableKeyguardLock()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun disableKeyguardLock() {
+        try {
+            keyguardLock?.disableKeyguard()
+        } catch (e: SecurityException) {
+            Timber.i(e, "Disabling keyguard didn't work")
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun reenableKeyguardLock() {
+        try {
+            keyguardLock?.reenableKeyguard()
+        } catch (e: SecurityException) {
+            Timber.i(e, "Enabling keyguard didn't work")
+        }
+    }
 
     private val state: JSONObject
         get() {
@@ -629,12 +659,7 @@ class WallPanelService : LifecycleService(), MQTTModule.MQTTListener {
         if (!wifiLock!!.isHeld) {
             wifiLock!!.acquire()
         }
-        try {
-            keyguardLock?.disableKeyguard()
-        } catch (ex: Exception) {
-            Timber.i("Disabling keyguard didn't work")
-            ex.printStackTrace()
-        }
+        disableKeyguardLock()
     }
 
     private fun stopPowerOptions() {
@@ -649,12 +674,7 @@ class WallPanelService : LifecycleService(), MQTTModule.MQTTListener {
         if (wifiLock != null && wifiLock!!.isHeld) {
             wifiLock!!.release()
         }
-        try {
-            keyguardLock!!.reenableKeyguard()
-        } catch (ex: Exception) {
-            Timber.i("Enabling keyguard didn't work")
-            ex.printStackTrace()
-        }
+        reenableKeyguardLock()
     }
 
     /**

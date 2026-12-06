@@ -16,7 +16,7 @@
 
 plugins {
     id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
+    id 'com.github.sgtsilvio.gradle.android-retrofix' version '1.1.0'
     id 'kotlin-parcelize'
     id 'com.google.devtools.ksp'
 }
@@ -68,7 +68,7 @@ android {
             storeFile file(System.getenv("KEYSTORE_FILE") ?: "wallpanel-release.keystore")
             storePassword System.getenv("KEYSTORE_PASSWORD") ?: ""
             keyAlias System.getenv("KEY_ALIAS") ?: "wallpanel"
-            keyPassword System.getenv("KEY_PASSWORD") ?: ""
+            keyPassword System.getenv("KEY_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD") ?: ""
         }
     }
     buildTypes {
@@ -207,10 +207,9 @@ dependencies {
     implementation 'com.hivemq:hivemq-mqtt-client:1.3.2'
     implementation 'com.koushikdutta.async:androidasync:2.1.9'
     
-    // RetroFix backport for HiveMQ on Android API < 24 (Android 6 and below)
-    // Backports CompletableFuture, Streams, and other Java 8 APIs
-    implementation 'net.sourceforge.streamsupport:android-retrostreams:1.7.4'
-    implementation 'net.sourceforge.streamsupport:android-retrofuture:1.7.4'
+    // Rewrite HiveMQ's Java 8 API references for Android API < 24 (Android 6 and below).
+    retrofix 'net.sourceforge.streamsupport:android-retrostreams:1.7.4'
+    retrofix 'net.sourceforge.streamsupport:android-retrofuture:1.7.4'
 
     // Logging
     implementation 'com.jakewharton.timber:timber:4.7.1'

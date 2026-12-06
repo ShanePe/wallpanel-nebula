@@ -125,14 +125,13 @@ class SettingsActivity : DaggerAppCompatActivity(), CodeBottomSheetFragment.OnAl
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         val id = item.itemId
         if (id == android.R.id.home) {
-            onBackPressed()
+            onBackPressedDispatcher.onBackPressed()
             return true
         }
         return super.onOptionsItemSelected(item)
     }
 
     companion object {
-        const val PERMISSIONS_REQUEST_WRITE_SETTINGS = 200
         private const val STATE_UNLOCKED = "unlocked"
         private const val CODE_SHEET_TAG = "settings_code"
 

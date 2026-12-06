@@ -29,13 +29,10 @@ import androidx.core.app.ActivityCompat
 import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
+import androidx.navigation.Navigation
 import android.view.View
 import android.widget.Toast
 import androidx.core.content.ContextCompat
-import androidx.navigation.Navigation
 import org.shanetwork.wallpanel_nebula.R
 import org.shanetwork.wallpanel_nebula.ui.activities.LiveCameraActivity
 import org.shanetwork.wallpanel_nebula.ui.activities.SettingsActivity
@@ -78,39 +75,6 @@ class CameraSettingsFragment : BaseSettingsFragment() {
     override fun onAttach(context: Context) {
         AndroidSupportInjection.inject(this)
         super.onAttach(context)
-        setHasOptionsMenu(true)
-    }
-
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
-        super.onActivityCreated(savedInstanceState)
-        // Set title bar
-        if (activity is SettingsActivity) {
-            val actionBar = (activity as SettingsActivity).supportActionBar
-            with(actionBar) {
-                this?.setDisplayHomeAsUpEnabled(true)
-                this?.setDisplayShowHomeEnabled(true)
-                this?.title = (getString(R.string.title_camera_settings))
-            }
-        }
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        super.onCreateOptionsMenu(menu, inflater)
-        inflater.inflate(R.menu.menu_help, menu)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            android.R.id.home -> {
-                view?.let { Navigation.findNavController(it).navigate(R.id.settings_action) }
-                return true
-            }
-            R.id.action_help -> {
-                showSupport()
-                return true
-            }
-        }
-        return super.onOptionsItemSelected(item)
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -120,6 +84,14 @@ class CameraSettingsFragment : BaseSettingsFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 
         super.onViewCreated(view, savedInstanceState)
+        configureSettingsToolbar(R.string.title_camera_settings, R.id.settings_action, R.menu.menu_help) {
+            if (it.itemId == R.id.action_help) {
+                showSupport()
+                true
+            } else {
+                false
+            }
+        }
 
         fpsPreference = findPreference<EditTextPreference>(getString(R.string.key_setting_camera_fps)) as EditTextPreference
         val frameSkipPreference = findPreference<EditTextPreference>(getString(R.string.key_setting_camera_motionframeskip)) as EditTextPreference
@@ -171,12 +143,12 @@ class CameraSettingsFragment : BaseSettingsFragment() {
         }
 
         cameraPreference?.isChecked = configuration.cameraEnabled
-        bindPreferenceSummaryToValue(fpsPreference!!)
+        fpsPreference?.let(::bindPreferenceSummaryToValue)
         findPreference<ListPreference>(getString(R.string.key_setting_camera_resolution))?.let {
             it.value = configuration.cameraResolution.toString()
             bindPreferenceSummaryToValue(it)
         }
-        bindPreferenceSummaryToValue(frameSkipPreference!!)
+        bindPreferenceSummaryToValue(frameSkipPreference)
 
         motionDetectionPreference = findPreference("button_key_motion_detection")
         faceDetectionPreference = findPreference("button_key_face_detection")

@@ -48,64 +48,59 @@ class MotionDetector private constructor(
         aggregateLumaMotionDetection!!.setLeniency(motionLeniency)
     }
 
-    override fun detect(frame: Frame?): SparseArray<Motion> {
-        if (frame == null) {
-            throw IllegalArgumentException("No frame supplied.")
-        } else {
-            // Skip frame skip logic entirely if frameSkip is 0 (disabled)
-            if (frameSkip > 0) {
-                frameCount++
-                if (frameCount % frameSkip != 0) {
-                    return SparseArray()
-                }
+    override fun detect(frame: Frame): SparseArray<Motion> {
+        // Skip frame skip logic entirely if frameSkip is 0 (disabled)
+        if (frameSkip > 0) {
+            frameCount++
+            if (frameCount % frameSkip != 0) {
+                return SparseArray()
             }
+        }
 
-            val now = SystemClock.elapsedRealtime()
-            if (firstFrameAt == 0L) {
-                firstFrameAt = now
-            }
-            val settling = now - firstFrameAt < SETTLE_MILLIS
+        val now = SystemClock.elapsedRealtime()
+        if (firstFrameAt == 0L) {
+            firstFrameAt = now
+        }
+        val settling = now - firstFrameAt < SETTLE_MILLIS
 
-            val byteBuffer = frame.grayscaleImageData
-            val bytes = byteBuffer.array()
-            val w = frame.metadata.width
-            val h = frame.metadata.height
-            val sparseArray = SparseArray<Motion>()
-            val motion = Motion()
-            motion.byteArray = bytes
-            motion.width = w
-            motion.height = h
+        val bytes = frame.grayscaleImageData?.array() ?: return SparseArray()
+        val w = frame.metadata.width
+        val h = frame.metadata.height
+        val sparseArray = SparseArray<Motion>()
+        val motion = Motion()
+        motion.byteArray = bytes
+        motion.width = w
+        motion.height = h
 
-            val step = MotionFrames.step(w, h)
-            val sampledWidth = w / step
-            val sampledHeight = h / step
-            val img = MotionFrames.luma(bytes, w, h, step)
-            var lumaSum = 0L
-            for (i in img) {
-                lumaSum += i
-            }
-            if (lumaSum < MotionFrames.scaledMinLuma(minLuma, img.size)) {
-                motion.type = if (settling) MOTION_NOT_DETECTED else MOTION_TOO_DARK
-                sparseArray.put(0, motion)
-                return sparseArray
-            }
-
-            try {
-                // Still fed while settling, so the frame after the window is compared with
-                // a settled one rather than with the first frame the camera produced.
-                val motionDetected = aggregateLumaMotionDetection!!.detect(img, sampledWidth, sampledHeight)
-                if (motionDetected && !settling) {
-                    motion.type = MOTION_DETECTED
-                } else {
-                    motion.type = MOTION_NOT_DETECTED
-                }
-            } catch (e: Exception) {
-                Timber.e(e.message)
-                motion.type = MOTION_NOT_DETECTED
-            }
+        val step = MotionFrames.step(w, h)
+        val sampledWidth = w / step
+        val sampledHeight = h / step
+        val img = MotionFrames.luma(bytes, w, h, step)
+        var lumaSum = 0L
+        for (i in img) {
+            lumaSum += i
+        }
+        if (lumaSum < MotionFrames.scaledMinLuma(minLuma, img.size)) {
+            motion.type = if (settling) MOTION_NOT_DETECTED else MOTION_TOO_DARK
             sparseArray.put(0, motion)
             return sparseArray
         }
+
+        try {
+            // Still fed while settling, so the frame after the window is compared with
+            // a settled one rather than with the first frame the camera produced.
+            val motionDetected = aggregateLumaMotionDetection!!.detect(img, sampledWidth, sampledHeight)
+            if (motionDetected && !settling) {
+                motion.type = MOTION_DETECTED
+            } else {
+                motion.type = MOTION_NOT_DETECTED
+            }
+        } catch (e: Exception) {
+            Timber.e(e.message)
+            motion.type = MOTION_NOT_DETECTED
+        }
+        sparseArray.put(0, motion)
+        return sparseArray
     }
 
     class Builder(

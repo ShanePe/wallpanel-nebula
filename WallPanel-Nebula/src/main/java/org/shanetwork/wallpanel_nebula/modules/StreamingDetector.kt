@@ -27,22 +27,14 @@ import com.google.android.gms.vision.Frame
 class StreamingDetector private constructor() : Detector<Stream>() {
     init {
     }
-    override fun detect(frame: Frame?): SparseArray<Stream> {
-        if (frame == null) {
-            throw IllegalArgumentException("No frame supplied.")
-        } else {
-            val sparseArray = SparseArray<Stream>()
-            val byteBuffer = frame.grayscaleImageData
-            val bytes = byteBuffer.array()
-            val w = frame.metadata.width
-            val h = frame.metadata.height
-            val stream = Stream()
-            stream.byteArray = bytes
-            stream.width = w
-            stream.height = h
-            sparseArray.put(0, stream)
-            return sparseArray
+    override fun detect(frame: Frame): SparseArray<Stream> {
+        val bytes = frame.grayscaleImageData?.array() ?: return SparseArray()
+        val stream = Stream().apply {
+            byteArray = bytes
+            width = frame.metadata.width
+            height = frame.metadata.height
         }
+        return SparseArray<Stream>().apply { put(0, stream) }
     }
     class Builder() {
         fun build(): StreamingDetector {

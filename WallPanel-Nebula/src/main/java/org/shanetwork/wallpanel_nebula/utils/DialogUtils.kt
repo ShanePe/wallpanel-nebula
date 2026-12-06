@@ -25,9 +25,11 @@ import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleObserver
-import androidx.lifecycle.OnLifecycleEvent
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import org.shanetwork.wallpanel_nebula.R
 import org.shanetwork.wallpanel_nebula.databinding.DialogCodeSetBinding
 import org.shanetwork.wallpanel_nebula.databinding.DialogScreenSaverBinding
@@ -37,13 +39,16 @@ import timber.log.Timber
 /**
  * Dialog utils
  */
-class DialogUtils(base: Context?) : ContextWrapper(base), LifecycleObserver {
+class DialogUtils(base: Context?) : ContextWrapper(base), DefaultLifecycleObserver {
 
     private var screenSaverDialog: Dialog? = null
     private var alertDialog: AlertDialog? = null
     private var dialog: Dialog? = null
 
-    @OnLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+    override fun onDestroy(owner: LifecycleOwner) {
+        clearDialogs()
+    }
+
     fun clearDialogs() {
         hideAlertDialog()
         hideDialog()
@@ -202,9 +207,17 @@ class DialogUtils(base: Context?) : ContextWrapper(base), LifecycleObserver {
         dialog.setContentView(view)
         //Set the dialog to not focusable (makes navigation ignore us adding the window)
         dialog.window!!.setFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
-        dialog.window!!.decorView.systemUiVisibility = context.window.decorView.systemUiVisibility
         dialog.show()
         dialog.window!!.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+        if (fullscreen) {
+            dialog.window?.let { window ->
+                WindowCompat.setDecorFitsSystemWindows(window, false)
+                val controller = WindowCompat.getInsetsController(window, window.decorView)
+                controller.systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                controller.hide(WindowInsetsCompat.Type.systemBars())
+            }
+        }
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         wm.updateViewLayout(context.window.decorView, context.window.attributes)
         return dialog
